@@ -1,0 +1,27 @@
+# PostgreSQL + PostGIS pour le développement local (D12).
+# Next.js tourne hors Docker et se connecte sur localhost:5432.
+# Lancer avec `npm run db:up` (lit les variables dans .env.local).
+services:
+  db:
+    # Étiquette lisible + empreinte exacte : la même image partout (D11)
+    image: postgis/postgis:18-3.7@sha256:d15ce49573815bae77db4299ef43571efe5cb334eb9002a761492b6ce3f21269
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?à définir dans .env.local}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env.local}
+      POSTGRES_DB: ${POSTGRES_DB:?à définir dans .env.local}
+    ports:
+      # Seulement sur le Mac (127.0.0.1) : jamais visible depuis le Wi-Fi
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # PostgreSQL 18+ : le volume se monte sur /var/lib/postgresql
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # pg_isready : la base accepte-t-elle des connexions ?
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db-data:
