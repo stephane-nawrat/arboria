@@ -1,9 +1,7 @@
 # arboria
 
-Les arbres de Provence : 
+Les arbres de Provence :
 photographier une feuille, identifier l'espèce, la partager sur une carte commune.
-
-Application web pensée pour le téléphone, conçue et développée par Stéphane Nawrat. 
 
 ## État
 
@@ -50,9 +48,9 @@ npm run dev                       # http://localhost:3000
 
 ## Documentation
 
-- [Architecture](docs/Architecture.md) : les pièces de l'appli et leurs liens
-- [Données](docs/Données.md) : les tables et leurs règles
-- [Conventions](docs/Conventions.md) : organisation du code, nommage, tests, commits
+- [Architecture](docs/architecture.md) : les pièces de l'appli et leurs liens
+- [Données](docs/data-model.md) : les tables et leurs règles
+- [Conventions](docs/conventions.md) : organisation du code, nommage, tests, commits
 - [AGENTS.md](AGENTS.md) : règles de travail avec un assistant IA
 
 ## Licence
