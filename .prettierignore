@@ -1,2 +1,5 @@
 # Généré par npm : ne jamais le reformater à la main
 package-lock.json
+
+# Fichiers générés par drizzle-kit (réécrits à chaque migration)
+drizzle/meta
