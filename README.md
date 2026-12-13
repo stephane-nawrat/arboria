@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# arboria
 
-## Getting Started
+Les arbres de Provence : 
+photographier une feuille, identifier l'espèce, la partager sur une carte commune.
 
-First, run the development server:
+Application web pensée pour le téléphone, conçue et développée par Stéphane Nawrat. 
+
+## État
+
+**Étape 1 · Socle** en cours : l'appli démarre, lit sa base de données (PostgreSQL + PostGIS), et chaque changement est vérifié par la CI (mise en forme, ESLint, types, tests unitaires, build, tests de bout en bout).
+
+Prochaine étape : le parcours minimal (photo → identification → fiche → point sur la carte).
+
+## Pile technique
+
+| Domaine       | Outils                                                   |
+| ------------- | -------------------------------------------------------- |
+| Application   | Next.js 16 (App Router), React 19, TypeScript            |
+| Interface     | Tailwind CSS v4, shadcn/ui (style vega), icônes Phosphor |
+| Données       | PostgreSQL 18 + PostGIS 3.7 (Docker), Drizzle ORM        |
+| Tests         | Vitest (unitaires), Playwright (bout en bout)            |
+| Qualité       | ESLint, Prettier, GitHub Actions, Dependabot             |
+| Environnement | Node.js 26 LTS (`.nvmrc`)                                |
+
+## Lancer le projet en local
+
+**Prérequis :** [nvm](https://github.com/nvm-sh/nvm) et Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm install                       # installe la version de Node du .nvmrc
+npm ci                            # installe les dépendances du package-lock.json
+cp .env.example .env.local        # puis remplir .env.local (jamais commité)
+npm run db:up                     # démarre PostgreSQL + PostGIS
+npm run db:migrate                # crée les tables
+npm run dev                       # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commandes utiles
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Commande                                  | Rôle                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------- |
+| `npm run dev`                             | Lancer l'appli en développement                                     |
+| `npm run lint`                            | Vérifier le code (ESLint)                                           |
+| `npm run format` / `npm run format:check` | Mettre en forme / vérifier la mise en forme (Prettier)              |
+| `npm run db:up` / `npm run db:down`       | Démarrer / arrêter la base (`down` garde les données)               |
+| `npm run db:generate`                     | Générer une migration à partir du schéma                            |
+| `npm run db:migrate`                      | Appliquer les migrations en attente                                 |
+| `npm test`                                | Tests unitaires (Vitest) ; `npm test -- --run` pour un seul passage |
+| `npm run test:e2e`                        | Tests de bout en bout (Playwright) ; la base doit tourner           |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Documentation
 
-## Learn More
+- [Architecture](docs/Architecture.md) : les pièces de l'appli et leurs liens
+- [Données](docs/Données.md) : les tables et leurs règles
+- [Conventions](docs/Conventions.md) : organisation du code, nommage, tests, commits
+- [AGENTS.md](AGENTS.md) : règles de travail avec un assistant IA
 
-To learn more about Next.js, take a look at the following resources:
+## Licence
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+À définir. En attendant, tous droits réservés.
