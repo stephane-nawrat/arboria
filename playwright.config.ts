@@ -9,9 +9,10 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    // Démarre l'appli si elle ne tourne pas déjà
-    command: "npm run dev",
+    // Sur le Mac : le serveur de dev ; dans la CI : la version de production (déjà construite)
+    command: process.env.CI ? "npm run start" : "npm run dev",
     url: "http://localhost:3000",
-    reuseExistingServer: true,
+    // Sur le Mac, réutiliser le serveur déjà lancé ; dans la CI, toujours en démarrer un neuf
+    reuseExistingServer: !process.env.CI,
   },
 });

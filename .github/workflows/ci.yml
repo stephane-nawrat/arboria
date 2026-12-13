@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# La CI lit le code, rien de plus (moindre privilège)
+permissions:
+  contents: read
+
+# Un nouveau push annule la CI en cours sur la même branche
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Une base jetable, même image que sur le Mac, détruite à la fin
+    services:
+      db:
+        image: postgis/postgis:18-3.7@sha256:d15ce49573815bae77db4299ef43571efe5cb334eb9002a761492b6ce3f21269
+        env:
+          POSTGRES_USER: arboria
+          # Pas un secret : la base n'existe que pendant la CI, sur une machine détruite à la fin
+          POSTGRES_PASSWORD: arboria-ci
+          POSTGRES_DB: arboria
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U arboria -d arboria"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://arboria:arboria-ci@localhost:5432/arboria
+
+    steps:
+      # Actions épinglées par leur empreinte (Dependabot propose les mises à jour)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Mise en forme
+        run: npm run format:check
+      - name: ESLint
+        run: npm run lint
+      - name: Types
+        run: npx next typegen && npx tsc --noEmit
+      - name: Tests unitaires
+        run: npm test -- --run
+      - name: Migrations
+        run: npm run db:migrate
+      - name: Build
+        run: npm run build
+      - name: Navigateur Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Tests de bout en bout
+        run: npm run test:e2e
