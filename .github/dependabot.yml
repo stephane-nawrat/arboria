@@ -1,0 +1,44 @@
+# Dependabot : propose chaque lundi les mises à jour, sous forme de Pull Requests.
+# Les mises à jour de sécurité, elles, arrivent tout de suite (sans délai d'attente).
+version: 2
+updates:
+  # Paquets npm (package.json)
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Attendre 7 jours après une sortie : on laisse le temps aux bugs d'apparaître (D11)
+    cooldown:
+      default-days: 7
+    # Une seule PR pour les petites mises à jour ; les majeures restent à part
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Actions de la CI (.github/workflows), épinglées par empreinte
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+
+  # Image de la base (docker-compose.yml), épinglée par empreinte
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
