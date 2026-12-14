@@ -21,15 +21,15 @@ Règle : **le téléphone ne parle qu'au serveur Next.js.** Lui seul a les clés
 
 Monolithe modulaire : un seul serveur, découpé en modules qui ont chacun un seul rôle. Le code est en anglais. Les modules du serveur sont rangés dans `src/server/` (voir Conventions, section 3).
 
-| Module                                   | Rôle                                                                                                           |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Pages                                    | Afficher ; aucune règle métier                                                                                 |
-| API routes                               | Recevoir une demande, la valider (zod), vérifier le propriétaire, appeler le domaine                           |
-| `domain`                                 | Les règles d'arboria : créer une fiche, attribuer le code `ARB-`, détecter le même arbre, appliquer les quotas |
-| `identification` (fonction `identify()`) | Proposer une espèce. Pl@ntNet aujourd'hui, l'IA ou mon modèle demain, toujours avec la même réponse            |
-| `repository`                             | Le seul accès à la base (Drizzle, PostGIS)                                                                     |
-| `storage`                                | Le seul accès aux photos : ranger, lire, supprimer                                                             |
-| `owner`                                  | Reconnaître le propriétaire anonyme de chaque téléphone (colonne `owner_id`)                                   |
+| Module                                   | Rôle                                                                                                                    |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Pages                                    | Afficher ; aucune règle métier                                                                                          |
+| API routes                               | Recevoir une demande, la valider (zod), vérifier le propriétaire, appeler le domaine                                    |
+| `domain`                                 | Les règles d'arboria : créer une fiche (son code `ARB-` vient de la base), détecter le même arbre, appliquer les quotas |
+| `identification` (fonction `identify()`) | Proposer une espèce. Pl@ntNet aujourd'hui, l'IA ou mon modèle demain, toujours avec la même réponse                     |
+| `repository`                             | Le seul accès à la base (Drizzle, PostGIS)                                                                              |
+| `storage`                                | Le seul accès aux photos : ranger, lire, supprimer                                                                      |
+| `owner`                                  | Reconnaître le propriétaire anonyme de chaque téléphone (colonne `owner_id`)                                            |
 
 **Sens des appels :** pages et API routes → `domain` → `identification`, `repository`, `storage`.
 Ces trois derniers ne s'appellent jamais entre eux : on peut remplacer l'un sans toucher aux autres.
@@ -51,7 +51,21 @@ Métaphore des archives : le visiteur (téléphone), l'accueil (route API), l'ar
 5. **L'archiviste** crée la fiche avec son code `ARB-0001` et la range aux archives.
 6. **Le visiteur** voit la fiche ; l'arbre apparaît sur la carte.
 
-Si le botaniste ne répond pas : la photo est déjà aux archives, l'espèce est saisie à la main.
+Si le botaniste ne répond pas : la photo est déjà aux archives, l'espèce est saisie à la main. (À l'étape 2, seul « je ne sais pas » est possible ; la saisie à la main arrive avec « corriger ».)
+
+### Transactions
+
+L'archiviste travaille en **deux moments**, chacun « tout ou rien » :
+
+| Moment              | Fonction            | Ce qui est écrit                                                                                               |
+| ------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| L'envoi de la photo | `submitObservation` | La photo (fichier), puis la visite et sa photo (transaction A) ; l'avis et la meilleure espèce (transaction B) |
+| La réponse          | `decide`            | L'arbre et la décision, dans une seule transaction                                                             |
+
+- **Jamais de transaction ouverte pendant un appel réseau** (Pl@ntNet, jusqu'à 15 s) **ni en attendant l'utilisateur** : elle bloquerait la base.
+- **C'est l'archiviste qui ouvre la transaction et la transmet** : chaque fonction de `repository` reçoit en dernier paramètre un `executor` (`db` par défaut, ou la transaction `tx`). Une écriture faite avec `db` pendant une transaction lui échappe.
+- **Un fichier n'est pas couvert par une transaction** : si la transaction A échoue, l'archiviste efface la photo qu'il vient de ranger.
+- **Le téléphone ne dit que ses choix** : l'espèce confirmée est relue dans l'avis enregistré, et l'archiviste vérifie que la visite appartient à celui qui décide.
 
 ## 4. Environnements
 
