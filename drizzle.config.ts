@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 
 import { defineConfig } from "drizzle-kit";
 
-// En local, lire .env.local (Node 24 sait le faire, sans dotenv).
+// En local, lire .env.local (Node sait le faire depuis la 24, sans dotenv).
 // En CI, le fichier n'existe pas : DATABASE_URL vient de l'environnement.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 

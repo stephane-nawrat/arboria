@@ -5,9 +5,9 @@ photographier une feuille, identifier l'espèce, la partager sur une carte commu
 
 ## État
 
-**Étape 1 · Socle** en cours : l'appli démarre, lit sa base de données (PostgreSQL + PostGIS), et chaque changement est vérifié par la CI (mise en forme, ESLint, types, tests unitaires, build, tests de bout en bout).
+**Étape 1 · Socle** terminée : l'appli démarre, lit sa base de données (PostgreSQL + PostGIS), et chaque changement est vérifié par la CI (mise en forme, ESLint, types, tests unitaires, build, tests de bout en bout).
 
-Prochaine étape : le parcours minimal (photo → identification → fiche → point sur la carte).
+En cours : le parcours minimal (photo → identification → fiche → point sur la carte).
 
 ## Pile technique
 
