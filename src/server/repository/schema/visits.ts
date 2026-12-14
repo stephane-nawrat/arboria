@@ -101,7 +101,8 @@ export const identifications = pgTable(
       .references(() => visits.id, { onDelete: "cascade" }),
     // Qui donne l'avis ; ajouter 'ai' et 'own_model' le moment venu (objectif 4)
     source: text().notNull(),
-    modelVersion: text().notNull(),
+    // Vide si le moteur a échoué : sa version est alors inconnue
+    modelVersion: text(),
     // Répète la première proposition de candidates : statistiques sans fouiller le JSON
     topSpeciesGbifId: integer().references(() => species.gbifId, {
       onDelete: "restrict",

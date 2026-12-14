@@ -72,7 +72,7 @@ Chacune s'ajoute par une migration Drizzle, sans rien casser.
 | `id`                  | uuid                           | Identifiant technique                                                                     |
 | `visit_id`            | uuid → `visits`                | La visite concernée                                                                       |
 | `source`              | texte                          | Qui donne l'avis : `plantnet` aujourd'hui ; `ai` ou `own_model` demain                    |
-| `model_version`       | texte                          | La version du moteur                                                                      |
+| `model_version`       | texte, facultatif              | La version du moteur ; vide s'il a échoué (elle est alors inconnue)                       |
 | `top_species_gbif_id` | entier → `species`, facultatif | La meilleure proposition                                                                  |
 | `top_score`           | nombre (0 à 1)                 | Son score                                                                                 |
 | `candidates`          | JSON                           | Les 3 à 5 premières propositions, avec leurs scores, au même format pour tous les moteurs |
