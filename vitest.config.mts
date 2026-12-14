@@ -16,5 +16,7 @@ export default defineConfig({
     include: ["src/**/*.test.ts"],
     // Avant les tests : viser la base de test, avec un garde-fou
     setupFiles: ["./vitest.setup.ts"],
+    // Un fichier de test à la fois : sinon l'un viderait la base pendant qu'un autre l'utilise
+    fileParallelism: false,
   },
 });
