@@ -27,17 +27,20 @@ jobs:
           POSTGRES_USER: arboria
           # Pas un secret : la base n'existe que pendant la CI, sur une machine détruite à la fin
           POSTGRES_PASSWORD: arboria-ci
-          POSTGRES_DB: arboria
+          # Nom en _test : le garde-fou des tests (vitest.setup.ts) l'exige
+          POSTGRES_DB: arboria_test
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U arboria -d arboria"
+          --health-cmd "pg_isready -U arboria -d arboria_test"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
 
     env:
-      DATABASE_URL: postgresql://arboria:arboria-ci@localhost:5432/arboria
+      DATABASE_URL: postgresql://arboria:arboria-ci@localhost:5432/arboria_test
+      # En CI, une seule base jetable : l'appli et les tests partagent la même
+      TEST_DATABASE_URL: postgresql://arboria:arboria-ci@localhost:5432/arboria_test
       # Fausse clé : la CI n'appelle jamais Pl@ntNet (les tests utilisent une doublure)
       PLANTNET_API_KEY: ci-placeholder
       # Dossier jetable, effacé avec la machine de la CI

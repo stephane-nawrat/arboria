@@ -14,5 +14,7 @@ export default defineConfig({
   test: {
     // Seulement nos tests unitaires ; Playwright a son propre dossier
     include: ["src/**/*.test.ts"],
+    // Avant les tests : viser la base de test, avec un garde-fou
+    setupFiles: ["./vitest.setup.ts"],
   },
 });
