@@ -6,8 +6,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "./db";
 import { findOrCreateOwner } from "./owners";
 import { visits } from "./schema";
+import { ensureSpecies } from "./species";
 import { resetDatabase } from "./test-database";
-import { createVisit } from "./visits";
+import { createTree } from "./trees";
+import {
+  createVisit,
+  recordDecision,
+  VisitNotAwaitingDecisionError,
+} from "./visits";
 
 // Un point à Gardanne : x = longitude, y = latitude
 const GARDANNE = { longitude: 5.4697, latitude: 43.4546 };
@@ -64,5 +70,79 @@ describe("createVisit", () => {
     await expect(createVisit(visit)).rejects.toMatchObject({
       cause: { code: "23514" },
     });
+  });
+});
+
+describe("recordDecision", () => {
+  const PLATANE_GBIF_ID = 7400250;
+  let visitId: string;
+  let treeId: string;
+
+  // Lit la ligne d'une visite, pour vérifier ce que la base a vraiment enregistré
+  async function readVisit() {
+    const [visit] = await db
+      .select()
+      .from(visits)
+      .where(eq(visits.id, visitId));
+    return visit;
+  }
+
+  beforeEach(async () => {
+    await resetDatabase();
+    const ownerId = await findOrCreateOwner("empreinte-test");
+    await ensureSpecies({
+      gbifId: PLATANE_GBIF_ID,
+      scientificName: "Platanus × hispanica",
+      commonName: "Platane à feuilles d'Érable",
+      genus: "Platanus",
+      family: "Platanaceae",
+    });
+    visitId = await createVisit({ ownerId, ...GARDANNE, gpsAccuracy: 8 });
+    ({ id: treeId } = await createTree({
+      ownerId,
+      ...GARDANNE,
+      speciesGbifId: PLATANE_GBIF_ID,
+    }));
+  });
+
+  it("une décision acceptée remplit les quatre champs de la visite", async () => {
+    await recordDecision(visitId, {
+      decision: "accepted",
+      confirmedSpeciesGbifId: PLATANE_GBIF_ID,
+      treeId,
+    });
+
+    const visit = await readVisit();
+    expect(visit).toMatchObject({
+      decision: "accepted",
+      confirmedSpeciesGbifId: PLATANE_GBIF_ID,
+      treeId,
+    });
+    expect(visit.decidedAt).toBeInstanceOf(Date);
+  });
+
+  it("« je ne sais pas » laisse l'espèce vide", async () => {
+    await recordDecision(visitId, { decision: "unknown", treeId });
+
+    const visit = await readVisit();
+    expect(visit.decision).toBe("unknown");
+    expect(visit.confirmedSpeciesGbifId).toBeNull();
+    expect(visit.treeId).toBe(treeId);
+  });
+
+  it("refuse une seconde décision et garde la première", async () => {
+    await recordDecision(visitId, {
+      decision: "accepted",
+      confirmedSpeciesGbifId: PLATANE_GBIF_ID,
+      treeId,
+    });
+
+    await expect(
+      recordDecision(visitId, { decision: "unknown", treeId }),
+    ).rejects.toThrow(VisitNotAwaitingDecisionError);
+
+    const visit = await readVisit();
+    expect(visit.decision).toBe("accepted");
+    expect(visit.confirmedSpeciesGbifId).toBe(PLATANE_GBIF_ID);
   });
 });

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { and, eq, isNull, sql } from "drizzle-orm";
+
 import { db } from "./db";
 import { visits } from "./schema";
 
@@ -29,4 +31,56 @@ export async function createVisit(visit: NewVisit): Promise<string> {
     .returning({ id: visits.id });
 
   return created.id;
+}
+
+/**
+ * Ce que l'utilisateur décide pour une visite.
+ * Le champ decision distingue les formes : une espèce est obligatoire si on l'accepte
+ * ou la corrige, absente si on ne sait pas.
+ */
+export type VisitDecision =
+  | {
+      decision: "accepted" | "corrected";
+      confirmedSpeciesGbifId: number;
+      treeId: string;
+    }
+  | {
+      decision: "unknown";
+      treeId: string;
+    };
+
+/** La visite n'attend pas de décision : elle n'existe pas, ou elle a déjà été décidée. */
+export class VisitNotAwaitingDecisionError extends Error {
+  constructor() {
+    super("Cette visite n'attend pas de décision");
+    this.name = "VisitNotAwaitingDecisionError";
+  }
+}
+
+/**
+ * Enregistre la décision de l'utilisateur et rattache la visite à son arbre.
+ * On ne décide qu'une fois : seules les visites sans décision sont mises à jour,
+ * pour qu'un double envoi ne réécrive pas l'historique.
+ * L'espèce doit déjà être au catalogue (ensureSpecies).
+ */
+export async function recordDecision(
+  visitId: string,
+  choice: VisitDecision,
+): Promise<void> {
+  const updated = await db
+    .update(visits)
+    .set({
+      decision: choice.decision,
+      confirmedSpeciesGbifId:
+        choice.decision === "unknown" ? null : choice.confirmedSpeciesGbifId,
+      treeId: choice.treeId,
+      decidedAt: sql`now()`, // l'heure de la base, comme created_at
+    })
+    .where(and(eq(visits.id, visitId), isNull(visits.decision)))
+    .returning({ id: visits.id });
+
+  // Aucune ligne touchée : visite inconnue, ou déjà décidée
+  if (updated.length === 0) {
+    throw new VisitNotAwaitingDecisionError();
+  }
 }
