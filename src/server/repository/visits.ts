@@ -88,3 +88,37 @@ export async function recordDecision(
     throw new VisitNotAwaitingDecisionError();
   }
 }
+
+/** Ce que l'archiviste relit d'une visite avant de décider. */
+export type VisitSummary = {
+  id: string;
+  ownerId: string;
+  longitude: number;
+  latitude: number;
+  decision: string | null;
+};
+
+/** Relit une visite ; null si elle n'existe pas. */
+export async function findVisit(
+  visitId: string,
+  executor: Executor = db,
+): Promise<VisitSummary | null> {
+  const [visit] = await executor
+    .select({
+      id: visits.id,
+      ownerId: visits.ownerId,
+      location: visits.location,
+      decision: visits.decision,
+    })
+    .from(visits)
+    .where(eq(visits.id, visitId));
+
+  if (!visit) return null;
+  return {
+    id: visit.id,
+    ownerId: visit.ownerId,
+    longitude: visit.location.x, // x = longitude
+    latitude: visit.location.y, // y = latitude
+    decision: visit.decision,
+  };
+}

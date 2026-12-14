@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 
 import { db, type Executor } from "./db";
 import { identificationPhotos, identifications, photos } from "./schema";
@@ -111,4 +111,27 @@ export async function addIdentification(
 
     return created.id;
   });
+}
+
+/**
+ * L'espèce qu'on peut confirmer pour une visite : la meilleure du dernier avis réussi.
+ * null si aucun avis n'a réussi (Pl@ntNet en panne) ou si le dernier n'a rien proposé.
+ */
+export async function findConfirmableSpecies(
+  visitId: string,
+  executor: Executor = db,
+): Promise<number | null> {
+  const [latest] = await executor
+    .select({ topSpeciesGbifId: identifications.topSpeciesGbifId })
+    .from(identifications)
+    .where(
+      and(
+        eq(identifications.visitId, visitId),
+        eq(identifications.status, "success"),
+      ),
+    )
+    .orderBy(desc(identifications.createdAt))
+    .limit(1);
+
+  return latest?.topSpeciesGbifId ?? null;
 }
