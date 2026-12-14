@@ -72,7 +72,7 @@ Chacune s'ajoute par une migration Drizzle, sans rien casser.
 | `id`                  | uuid                           | Identifiant technique                                                                     |
 | `visit_id`            | uuid → `visits`                | La visite concernée                                                                       |
 | `source`              | texte                          | Qui donne l'avis : `plantnet` aujourd'hui ; `ai` ou `own_model` demain                    |
-| `model_version`       | texte                          | La version du moteur                                                                      |
+| `model_version`       | texte, facultatif              | La version du moteur ; vide s'il a échoué (elle est alors inconnue)                       |
 | `top_species_gbif_id` | entier → `species`, facultatif | La meilleure proposition                                                                  |
 | `top_score`           | nombre (0 à 1)                 | Son score                                                                                 |
 | `candidates`          | JSON                           | Les 3 à 5 premières propositions, avec leurs scores, au même format pour tous les moteurs |
@@ -240,5 +240,5 @@ En mots :
 3. **Même arbre** : recherche dans un rayon de 15 m, élargi si le GPS est imprécis (hypothèse à tester sur le terrain).
 4. **Propriété** : on ne modifie ou ne supprime que ce qu'on a créé.
 5. **Suppression** : supprimer un arbre supprime ses visites, leurs photos (fichiers compris) et leurs avis.
-6. **Espèces** : une espèce proposée par Pl@ntNet et absente du référentiel y est ajoutée automatiquement. Une espèce sans identifiant GBIF est refusée (cas rare, à surveiller).
+6. **Espèces** : la meilleure proposition de Pl@ntNet, si elle est absente du référentiel, y est ajoutée automatiquement (les autres propositions restent dans `candidates`). La première version d'une espèce est gardée : une identification suivante n'écrase pas ses noms. Une espèce sans identifiant GBIF est refusée (cas rare, à surveiller).
 7. **Seuils** (hypothèses à ajuster) : Pl@ntNet hésite sous 50 % ; 1 Mo maximum par photo ; 30 visites par téléphone et par jour ; 400 identifications par jour pour toute l'appli (sous la limite gratuite de 500 de Pl@ntNet).

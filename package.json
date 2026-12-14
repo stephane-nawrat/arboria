@@ -13,6 +13,7 @@
     "db:down": "docker compose --env-file .env.local down",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:test": "DRIZZLE_TARGET=test drizzle-kit migrate",
     "test": "vitest",
     "test:e2e": "playwright test"
   },

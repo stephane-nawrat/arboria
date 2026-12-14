@@ -1,0 +1,70 @@
+import { eq, sql } from "drizzle-orm";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { db } from "./db";
+import { findOrCreateOwner } from "./owners";
+import { trees } from "./schema";
+import { ensureSpecies } from "./species";
+import { resetDatabase } from "./test-database";
+import { createTree } from "./trees";
+
+const PLATANE_GBIF_ID = 7400250;
+
+describe("createTree", () => {
+  let ownerId: string;
+
+  beforeEach(async () => {
+    await resetDatabase();
+    ownerId = await findOrCreateOwner("empreinte-test");
+    await ensureSpecies({
+      gbifId: PLATANE_GBIF_ID,
+      scientificName: "Platanus × hispanica",
+      commonName: "Platane à feuilles d'Érable",
+      genus: "Platanus",
+      family: "Platanaceae",
+    });
+  });
+
+  function newTree() {
+    return createTree({
+      ownerId,
+      longitude: 5.4697,
+      latitude: 43.4546,
+      speciesGbifId: PLATANE_GBIF_ID,
+    });
+  }
+
+  it("reçoit un code ARB- à 4 chiffres, attribué par la base", async () => {
+    const tree = await newTree();
+
+    // Le format, pas le numéro : le compteur ne revient pas en arrière (conventions)
+    expect(tree.code).toMatch(/^ARB-\d{4,}$/);
+  });
+
+  it("deux arbres, deux codes différents", async () => {
+    const a = await newTree();
+    const b = await newTree();
+
+    expect(b.code).not.toBe(a.code);
+  });
+
+  it("refuse un code écrit à la main", async () => {
+    // SQL brut : TypeScript ne nous laisse même pas essayer avec Drizzle
+    const attempt = db.execute(sql`
+      insert into trees (owner_id, location, code)
+      values (${ownerId}, ST_SetSRID(ST_MakePoint(5.4697, 43.4546), 4326), 'ARB-9999')
+    `);
+
+    // 428C9 : code PostgreSQL « colonne générée, on ne peut pas y écrire »
+    await expect(attempt).rejects.toMatchObject({ cause: { code: "428C9" } });
+  });
+
+  it("enregistre la position exacte et l'espèce", async () => {
+    const { id } = await newTree();
+
+    const [tree] = await db.select().from(trees).where(eq(trees.id, id));
+    expect(tree.location).toEqual({ x: 5.4697, y: 43.4546 });
+    expect(tree.speciesGbifId).toBe(PLATANE_GBIF_ID);
+    expect(tree.ownerId).toBe(ownerId);
+  });
+});

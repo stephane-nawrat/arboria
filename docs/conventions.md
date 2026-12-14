@@ -107,7 +107,7 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 
 - **Commits en anglais**, au format Conventional Commits avec un périmètre : `type(périmètre): verbe à l'impératif`, court.
   - Types (liste de `@commitlint/config-conventional`) : `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`.
-  - Périmètres (facultatifs) : `identification`, `map`, `trees`, `visits`, `collections`, `owner`, `db`, `ui`, `deps`.
+  - Périmètre (facultatif) : le module touché (`domain`, `repository`, `storage`, `identification`, `owner`, `schema`, `ui`, `deps`) ou la notion (`trees`, `visits`, `species`, `identifications`, `collections`, `map`).
   - Exemples : `feat(map): add scope switch`, `build(deps): pin typescript to 6.0.3`, `ci: add lint and test workflow`.
   - Sources : https://www.conventionalcommits.org/fr/v1.0.0/ et `@commitlint/config-conventional`.
 - **Un commit = une modification cohérente.** On committe souvent.
@@ -115,6 +115,7 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 - **Une branche par bloc de travail** (une étape du planning en compte plusieurs), en anglais, préfixée par le type de travail (comme les commits) : `feat/owner-identification`, `feat/api`, `docs/close-foundation`… Une branche courte donne une Pull Request courte, facile à relire.
 - **Pas de push direct sur `main`** : tout passe par une Pull Request, avec la CI verte (imposé par le ruleset GitHub `Protect main`).
 - **Je garde le contrôle** : je décide moi-même de chaque commit, push, Pull Request et fusion.
+- **Un tag annoté par étape terminée** : `v0.<étape>.0`, posé sur le commit de fusion qui clôt l'étape, puis poussé (`git tag -a v0.2.0 <commit> -m "Step 2: minimal flow"`, puis `git push origin v0.2.0`). On revient à une étape avec `git switch --detach v0.<étape>.0`.
 
 ### Rythme d'un bloc
 
@@ -136,7 +137,9 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 - **Tests unitaires** (Vitest) : à côté du fichier testé, avec le suffixe `.test.ts` (`find-nearby-trees.test.ts`).
 - **Tests de bout en bout** (Playwright) : dans `tests/e2e/`, un fichier par parcours (`identify-tree.spec.ts`).
 - Les tests ne parlent jamais au vrai Pl@ntNet : on utilise une réponse enregistrée, pour des tests rapides, gratuits et stables.
-- Les tests ne touchent jamais la base de développement : ceux qui écrivent en base utilisent `arboria_test`. (Une séquence consommée par un test ne revient pas en arrière, même après un `rollback`.)
+- Les tests ne touchent jamais la base de développement : ceux qui écrivent en base utilisent `arboria_test` (variable `TEST_DATABASE_URL`, son nom doit finir par `_test`). (Une séquence consommée par un test ne revient pas en arrière, même après un `rollback`.)
+- Un test qui écrit en base commence par `resetDatabase()` : chaque test part d'une base vide. Les fichiers de test passent l'un après l'autre (`fileParallelism: false`), car ils partagent cette base.
+- Les doublures passent par un paramètre, pas par une astuce : `services` pour l'archiviste (Pl@ntNet, dossier des photos), `executor` pour les fonctions de `repository`. Les photos des tests vont dans un dossier temporaire, jamais dans `data/photos`.
 - Chaque outil ne lance que ses fichiers : Vitest `src/**/*.test.ts`, Playwright `tests/e2e/*.spec.ts`.
 
 ## 6. Qualité

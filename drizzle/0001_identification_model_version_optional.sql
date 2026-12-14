@@ -1,0 +1,1 @@
+ALTER TABLE "identifications" ALTER COLUMN "model_version" DROP NOT NULL;

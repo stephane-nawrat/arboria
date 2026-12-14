@@ -123,8 +123,11 @@ L'IA met à jour ce tableau à la fin de chaque étape.
 | `npm run db:up` / `npm run db:down`       | Démarrer (attend « healthy ») / arrêter la base ; `down` garde les données                          |
 | `npm run db:generate`                     | Générer une migration à partir du schéma (relire le SQL ; corriger le SRID des colonnes `geometry`) |
 | `npm run db:migrate`                      | Appliquer les migrations en attente                                                                 |
+| `npm run db:migrate:test`                 | Appliquer les migrations à la base de test `arboria_test` (après chaque `db:migrate`)               |
 | `npm test`                                | Tests unitaires (Vitest) en mode « watch » ; `npm test -- --run` pour un seul passage               |
 | `npm run test:e2e`                        | Tests de bout en bout (Playwright) ; la base doit tourner                                           |
 | `npx playwright install chromium`         | Télécharger le navigateur de Playwright (après une mise à jour de Playwright)                       |
 
 Effacer toutes les données locales (geste volontaire, pas de script) : `docker compose --env-file .env.local down -v`.
+
+Créer la base de test, une seule fois (la base doit tourner), puis `npm run db:migrate:test` : `docker compose --env-file .env.local exec db sh -c 'createdb -U "$POSTGRES_USER" -T template_postgis arboria_test'`. Le modèle `template_postgis` contient déjà PostGIS.
