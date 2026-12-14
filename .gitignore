@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Fichiers de travail jetables (photos d'essai : jamais commitées, EXIF et GPS)
 /tmp/
+
+# Photos des visites (données personnelles : jamais commitées)
+/data/

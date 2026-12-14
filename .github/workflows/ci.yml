@@ -40,6 +40,8 @@ jobs:
       DATABASE_URL: postgresql://arboria:arboria-ci@localhost:5432/arboria
       # Fausse clé : la CI n'appelle jamais Pl@ntNet (les tests utilisent une doublure)
       PLANTNET_API_KEY: ci-placeholder
+      # Dossier jetable, effacé avec la machine de la CI
+      PHOTOS_DIR: /tmp/arboria-photos
 
     steps:
       # Actions épinglées par leur empreinte (Dependabot propose les mises à jour)
