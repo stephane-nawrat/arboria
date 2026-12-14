@@ -23,6 +23,12 @@ export async function resetDatabase(): Promise<void> {
     select tablename from pg_tables
     where schemaname = 'public' and tablename <> 'spatial_ref_sys'
   `);
+  // Base sans tables : les migrations n'ont pas été appliquées (message clair plutôt que SQL cassé)
+  if (rows.length === 0) {
+    throw new Error(
+      `Aucune table dans « ${name} » : lance npm run db:migrate:test`,
+    );
+  }
   const tables = rows.map((row) => `"${row.tablename}"`).join(", ");
 
   // CASCADE : vide aussi les tables liées, sans se soucier de l'ordre

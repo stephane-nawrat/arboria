@@ -64,10 +64,11 @@ jobs:
         run: npm run lint
       - name: Types
         run: npx next typegen && npx tsc --noEmit
-      - name: Tests unitaires
-        run: npm test -- --run
+      # Avant les tests : ceux qui écrivent en base ont besoin des tables
       - name: Migrations
         run: npm run db:migrate
+      - name: Tests unitaires
+        run: npm test -- --run
       - name: Build
         run: npm run build
       - name: Navigateur Playwright
