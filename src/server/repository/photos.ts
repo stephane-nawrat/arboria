@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "./db";
+import { db, type Executor } from "./db";
 import { photos } from "./schema";
 
 /** Ce qui est photographié ; envoyé tel quel à Pl@ntNet. En V1 : toujours "leaf". */
@@ -22,8 +22,11 @@ export type NewPhoto = {
 };
 
 /** Enregistre la fiche d'une photo, rattachée à sa visite. */
-export async function addPhoto(photo: NewPhoto): Promise<string> {
-  const [created] = await db
+export async function addPhoto(
+  photo: NewPhoto,
+  executor: Executor = db,
+): Promise<string> {
+  const [created] = await executor
     .insert(photos)
     .values(photo)
     .returning({ id: photos.id });

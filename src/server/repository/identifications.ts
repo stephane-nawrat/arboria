@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, inArray } from "drizzle-orm";
 
-import { db } from "./db";
+import { db, type Executor } from "./db";
 import { identificationPhotos, identifications, photos } from "./schema";
 
 /**
@@ -58,6 +58,7 @@ export class InvalidIdentificationPhotosError extends Error {
  */
 export async function addIdentification(
   entry: NewIdentification,
+  executor: Executor = db,
 ): Promise<string> {
   // Une même photo ne compte qu'une fois (la paire avis-photo est la clé)
   const photoIds = [...new Set(entry.photoIds)];
@@ -69,7 +70,9 @@ export async function addIdentification(
 
   const top = entry.status === "success" ? entry.candidates[0] : undefined;
 
-  return db.transaction(async (tx) => {
+  // Si executor est déjà une transaction (l'archiviste), Drizzle ouvre une sous-transaction
+  // (SAVEPOINT) : un échec ici annule l'avis, et la transaction englobante décide du reste
+  return executor.transaction(async (tx) => {
     // 1. L'avis
     const [created] = await tx
       .insert(identifications)

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "./db";
+import { db, type Executor } from "./db";
 import { trees } from "./schema";
 
 /** Nombre total d'arbres dans la base. */
@@ -27,8 +27,11 @@ export type CreatedTree = {
  * on ne les envoie pas, on les relit avec returning.
  * L'espèce doit déjà être au catalogue (ensureSpecies).
  */
-export async function createTree(tree: NewTree): Promise<CreatedTree> {
-  const [created] = await db
+export async function createTree(
+  tree: NewTree,
+  executor: Executor = db,
+): Promise<CreatedTree> {
+  const [created] = await executor
     .insert(trees)
     .values({
       ownerId: tree.ownerId,

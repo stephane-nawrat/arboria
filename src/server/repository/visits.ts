@@ -2,7 +2,7 @@ import "server-only";
 
 import { and, eq, isNull, sql } from "drizzle-orm";
 
-import { db } from "./db";
+import { db, type Executor } from "./db";
 import { visits } from "./schema";
 
 /** Ce qu'on sait d'une visite au moment de l'envoi de la photo. */
@@ -19,8 +19,11 @@ export type NewVisit = {
  * L'arbre, la décision et l'espèce restent vides : ils viendront quand l'utilisateur décidera.
  * Les valeurs sont validées avant (API, zod) ; la base garde ses propres règles.
  */
-export async function createVisit(visit: NewVisit): Promise<string> {
-  const [created] = await db
+export async function createVisit(
+  visit: NewVisit,
+  executor: Executor = db,
+): Promise<string> {
+  const [created] = await executor
     .insert(visits)
     .values({
       ownerId: visit.ownerId,
@@ -66,8 +69,9 @@ export class VisitNotAwaitingDecisionError extends Error {
 export async function recordDecision(
   visitId: string,
   choice: VisitDecision,
+  executor: Executor = db,
 ): Promise<void> {
-  const updated = await db
+  const updated = await executor
     .update(visits)
     .set({
       decision: choice.decision,

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { db } from "./db";
+import { db, type Executor } from "./db";
 import { species } from "./schema";
 
 /**
@@ -21,8 +21,11 @@ export type NewSpecies = {
  * La première version gagne : une identification suivante n'écrase pas les noms déjà enregistrés.
  * Une seule instruction (ON CONFLICT DO NOTHING) : pas de course entre deux appels simultanés.
  */
-export async function ensureSpecies(entry: NewSpecies): Promise<void> {
-  await db
+export async function ensureSpecies(
+  entry: NewSpecies,
+  executor: Executor = db,
+): Promise<void> {
+  await executor
     .insert(species)
     .values({
       // Champ par champ : on n'avale jamais un champ en trop par accident
