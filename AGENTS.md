@@ -99,17 +99,17 @@ L'IA joue le rôle d'un **développeur senior qui me forme**. Elle m'apprend à 
 
 ## 5. L'état d'avancement
 
-| Étape                                                                               | État                                                                                                                    |
-| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 0. Préparation (cahier des charges, architecture, données, conventions, wireframes) | Fait                                                                                                                    |
-| 1. Socle                                                                            | En cours : tâches 1 à 11 faites (2026-12-13) ; 12 écrite (CI et Dependabot), à valider au premier push ; reste 13 et 14 |
-| 2. Parcours minimal                                                                 | À faire (sprint 1, jour 2)                                                                                              |
-| 3. Enrichir                                                                         | À faire                                                                                                                 |
-| 4. Solidifier                                                                       | À faire                                                                                                                 |
-| 5. VPS                                                                              | À faire (version minimale : sprint 1, jour 3)                                                                           |
-| 6. Cercle 2                                                                         | À faire                                                                                                                 |
+| Étape                                                                               | État                                                  |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| 0. Préparation (cahier des charges, architecture, données, conventions, wireframes) | Fait                                                  |
+| 1. Socle                                                                            | Fait (2026-12-14) : CI verte, CodeQL, `main` protégée |
+| 2. Parcours minimal                                                                 | En cours                                              |
+| 3. Enrichir                                                                         | À faire                                               |
+| 4. Solidifier                                                                       | À faire                                               |
+| 5. VPS                                                                              | À faire (version minimale : sprint 1, jour 3)         |
+| 6. Cercle 2                                                                         | À faire                                               |
 
-**Étape en cours :** 1 · Socle, voir sa note et son journal dans `03-Étapes/`.
+**Étape en cours :** 2 · Parcours minimal, voir sa note et son journal dans `03-Étapes/`.
 
 L'IA met à jour ce tableau à la fin de chaque étape.
 
