@@ -46,3 +46,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# Fichiers de travail jetables (photos d'essai : jamais commitées, EXIF et GPS)
+/tmp/
