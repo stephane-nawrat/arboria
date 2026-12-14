@@ -112,13 +112,13 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
   - Sources : https://www.conventionalcommits.org/fr/v1.0.0/ et `@commitlint/config-conventional`.
 - **Un commit = une modification cohérente.** On committe souvent.
 - **Aucune mention d'outil d'IA dans les commits ni dans les Pull Requests** (pas de « Co-Authored-By », pas de « Generated with… »). Je suis l'auteur du projet.
-- **Une branche par étape du planning**, en anglais, préfixée par le type de travail (comme les commits) : `chore/foundation` (le socle : outillage, configuration), `feat/minimal-flow`, `feat/collections`…
+- **Une branche par bloc de travail** (une étape du planning en compte plusieurs), en anglais, préfixée par le type de travail (comme les commits) : `feat/owner-identification`, `feat/api`, `docs/close-foundation`… Une branche courte donne une Pull Request courte, facile à relire.
 - **Pas de push direct sur `main`** : tout passe par une Pull Request, avec la CI verte (imposé par le ruleset GitHub `Protect main`).
 - **Je garde le contrôle** : je décide moi-même de chaque commit, push, Pull Request et fusion.
 
-### Rythme d'une étape
+### Rythme d'un bloc
 
-1. Créer la branche.
+1. Créer la branche depuis `main` à jour.
 2. Coder avec les tests.
 3. Lancer tous les tests, puis ouvrir la Pull Request.
 4. La CI repasse les tests ; je relis.

@@ -1,0 +1,67 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import platane from "./fixtures/plantnet-success.json";
+import { identifyWithPlantnet } from "./plantnet-client";
+
+// On remplace fetch par une doublure : pas de réseau, pas de quota consommé.
+function fakePlantnet(response: Response | Error) {
+  const fetchMock = vi.fn(async () => {
+    if (response instanceof Error) throw response;
+    return response;
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+const photo = new Blob(["fausse image"], { type: "image/jpeg" });
+
+describe("identifyWithPlantnet", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals(); // on remet le vrai fetch après chaque test
+  });
+
+  it("envoie la photo à Pl@ntNet, en français, avec la clé", async () => {
+    const fetchMock = fakePlantnet(Response.json(platane));
+
+    await identifyWithPlantnet(photo, "cle-de-test");
+
+    const [url, options] = fetchMock.mock.calls[0] as unknown as [
+      URL,
+      RequestInit,
+    ];
+    expect(url.searchParams.get("api-key")).toBe("cle-de-test");
+    expect(url.searchParams.get("lang")).toBe("fr");
+    expect(options.method).toBe("POST");
+    expect((options.body as FormData).get("organs")).toBe("leaf");
+  });
+
+  it("rend le platane dans le format commun", async () => {
+    fakePlantnet(Response.json(platane));
+
+    const result = await identifyWithPlantnet(photo, "cle-de-test");
+
+    expect(result.candidates[0].gbifId).toBe(7400250);
+  });
+
+  it.each([
+    [404, "not_a_plant"],
+    [429, "quota_exceeded"],
+    [500, "unavailable"],
+  ])("traduit le code %i en erreur « %s »", async (status, kind) => {
+    fakePlantnet(new Response(null, { status }));
+
+    await expect(
+      identifyWithPlantnet(photo, "cle-de-test"),
+    ).rejects.toMatchObject({ kind });
+  });
+
+  it("signale une panne de réseau", async () => {
+    fakePlantnet(new TypeError("fetch failed"));
+
+    await expect(
+      identifyWithPlantnet(photo, "cle-de-test"),
+    ).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+  });
+});

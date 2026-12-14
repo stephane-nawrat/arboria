@@ -9,4 +9,5 @@ function required(name: string): string {
 
 export const env = {
   databaseUrl: required("DATABASE_URL"),
+  plantnetApiKey: required("PLANTNET_API_KEY"),
 };

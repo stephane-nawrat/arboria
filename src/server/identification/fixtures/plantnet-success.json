@@ -1,0 +1,264 @@
+{
+  "query": {
+    "project": "all",
+    "images": ["f519f32db66ee2415e171f443794f86f"],
+    "organs": ["leaf"],
+    "includeRelatedImages": false,
+    "noReject": false,
+    "type": null
+  },
+  "predictedOrgans": [
+    {
+      "image": "f519f32db66ee2415e171f443794f86f",
+      "filename": "feuille1.png",
+      "organ": "leaf",
+      "score": 0.59999
+    }
+  ],
+  "language": "fr",
+  "preferedReferential": "k-world-flora",
+  "bestMatch": "Platanus × hispanica Mill. ex Münchh.",
+  "results": [
+    {
+      "score": 0.87938,
+      "species": {
+        "scientificNameWithoutAuthor": "Platanus × hispanica",
+        "scientificNameAuthorship": "Mill. ex Münchh.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Platanus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Platanus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Platanaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Platanaceae"
+        },
+        "commonNames": [
+          "Platane à feuilles d'Érable",
+          "Platane commun",
+          "Platane d'Espagne"
+        ],
+        "scientificName": "Platanus × hispanica Mill. ex Münchh."
+      },
+      "gbif": { "id": "7400250" },
+      "powo": { "id": "685854-1" }
+    },
+    {
+      "score": 0.02083,
+      "species": {
+        "scientificNameWithoutAuthor": "Platanus occidentalis",
+        "scientificNameAuthorship": "L.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Platanus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Platanus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Platanaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Platanaceae"
+        },
+        "commonNames": [
+          "Platane d'Amérique",
+          "Platane d'Occident",
+          "Platane occidental"
+        ],
+        "scientificName": "Platanus occidentalis L."
+      },
+      "gbif": { "id": "3152820" },
+      "powo": { "id": "685871-1" },
+      "iucn": { "id": "61956705", "category": "LC" }
+    },
+    {
+      "score": 0.00539,
+      "species": {
+        "scientificNameWithoutAuthor": "Quercus velutina",
+        "scientificNameAuthorship": "Lam.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Quercus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Quercus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Fagaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Fagaceae"
+        },
+        "commonNames": ["Chêne noir", "Chêne des teinturiers", "Quercitron"],
+        "scientificName": "Quercus velutina Lam."
+      },
+      "gbif": { "id": "8086561" },
+      "powo": { "id": "296899-1" },
+      "iucn": { "id": "194244", "category": "LC" }
+    },
+    {
+      "score": 0.00507,
+      "species": {
+        "scientificNameWithoutAuthor": "Quercus rubra",
+        "scientificNameAuthorship": "L.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Quercus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Quercus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Fagaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Fagaceae"
+        },
+        "commonNames": [
+          "Chêne rouge d'Amérique",
+          "Chêne rouge",
+          "Chêne rouge damérique"
+        ],
+        "scientificName": "Quercus rubra L."
+      },
+      "gbif": { "id": "2880539" },
+      "powo": { "id": "296701-1" },
+      "iucn": { "id": "194226", "category": "LC" }
+    },
+    {
+      "score": 0.00351,
+      "species": {
+        "scientificNameWithoutAuthor": "Platanus orientalis",
+        "scientificNameAuthorship": "L.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Platanus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Platanus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Platanaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Platanaceae"
+        },
+        "commonNames": ["Platane d'Orient", "Sycomore"],
+        "scientificName": "Platanus orientalis L."
+      },
+      "gbif": { "id": "3152816" },
+      "powo": { "id": "685873-1" },
+      "iucn": { "id": "33951", "category": "DD" }
+    },
+    {
+      "score": 0.00258,
+      "species": {
+        "scientificNameWithoutAuthor": "Acer truncatum",
+        "scientificNameAuthorship": "Bunge",
+        "genus": {
+          "scientificNameWithoutAuthor": "Acer",
+          "scientificNameAuthorship": "",
+          "scientificName": "Acer"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Sapindaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Sapindaceae"
+        },
+        "commonNames": ["Érable", "Erable sycomore"],
+        "scientificName": "Acer truncatum Bunge"
+      },
+      "gbif": { "id": "7263012" },
+      "powo": { "id": "781552-1" },
+      "iucn": { "id": "193886", "category": "LC" }
+    },
+    {
+      "score": 0.00226,
+      "species": {
+        "scientificNameWithoutAuthor": "Acer saccharum",
+        "scientificNameAuthorship": "Marshall",
+        "genus": {
+          "scientificNameWithoutAuthor": "Acer",
+          "scientificNameAuthorship": "",
+          "scientificName": "Acer"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Sapindaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Sapindaceae"
+        },
+        "commonNames": ["Érable à sucre", "Érable franc", "Érable franche"],
+        "scientificName": "Acer saccharum Marshall"
+      },
+      "gbif": { "id": "3189859" },
+      "powo": { "id": "56795-1" },
+      "iucn": { "id": "193863", "category": "LC" }
+    },
+    {
+      "score": 0.00175,
+      "species": {
+        "scientificNameWithoutAuthor": "Quercus texana",
+        "scientificNameAuthorship": "Buckley",
+        "genus": {
+          "scientificNameWithoutAuthor": "Quercus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Quercus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Fagaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Fagaceae"
+        },
+        "commonNames": ["Chêne américain"],
+        "scientificName": "Quercus texana Buckley"
+      },
+      "gbif": { "id": "2878115" },
+      "powo": { "id": "216465-2" },
+      "iucn": { "id": "194239", "category": "LC" }
+    },
+    {
+      "score": 0.00163,
+      "species": {
+        "scientificNameWithoutAuthor": "Acer cappadocicum",
+        "scientificNameAuthorship": "Gled.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Acer",
+          "scientificNameAuthorship": "",
+          "scientificName": "Acer"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Sapindaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Sapindaceae"
+        },
+        "commonNames": [
+          "Érable de Cappadoce",
+          "Érable de Colchide",
+          "Erable de Cappadoce"
+        ],
+        "scientificName": "Acer cappadocicum Gled."
+      },
+      "gbif": { "id": "7262908" },
+      "powo": { "id": "56622-1" },
+      "iucn": { "id": "193525", "category": "LC" }
+    },
+    {
+      "score": 0.00152,
+      "species": {
+        "scientificNameWithoutAuthor": "Quercus palustris",
+        "scientificNameAuthorship": "Münchh.",
+        "genus": {
+          "scientificNameWithoutAuthor": "Quercus",
+          "scientificNameAuthorship": "",
+          "scientificName": "Quercus"
+        },
+        "family": {
+          "scientificNameWithoutAuthor": "Fagaceae",
+          "scientificNameAuthorship": "",
+          "scientificName": "Fagaceae"
+        },
+        "commonNames": [
+          "Chêne des marais",
+          "Chêne à épingles",
+          "Chêne aquatique"
+        ],
+        "scientificName": "Quercus palustris Münchh."
+      },
+      "gbif": { "id": "8313153" },
+      "powo": { "id": "359933-1" },
+      "iucn": { "id": "194215", "category": "LC" }
+    }
+  ],
+  "version": "2026-03-20 (7.5)",
+  "remainingIdentificationRequests": 499
+}

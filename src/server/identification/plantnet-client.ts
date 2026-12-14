@@ -1,0 +1,59 @@
+import "server-only";
+
+import { translatePlantnet } from "./plantnet-translate";
+import { IdentificationError, type IdentificationResult } from "./types";
+
+// Source : https://my.plantnet.org/doc/api/identify (vérifié le 2026-12-14)
+const PLANTNET_URL = "https://my-api.plantnet.org/v2/identify/all";
+
+/** Au-delà, on abandonne : l'utilisateur attend devant son écran. */
+const TIMEOUT_MS = 15_000;
+
+/**
+ * Envoie une photo de feuille à Pl@ntNet et rend ses propositions dans le format commun.
+ * La clé est passée en paramètre : ce fichier ne lit pas l'environnement, il est donc facile à tester.
+ */
+export async function identifyWithPlantnet(
+  photo: Blob,
+  apiKey: string,
+): Promise<IdentificationResult> {
+  // 1. L'adresse : la clé et la langue voyagent dans l'URL (c'est l'API qui l'impose).
+  // Attention : cette URL contient la clé, on ne doit jamais l'écrire dans les logs.
+  const url = new URL(PLANTNET_URL);
+  url.searchParams.set("api-key", apiKey);
+  url.searchParams.set("lang", "fr");
+
+  // 2. Le colis : la photo et l'organe photographié, comme un formulaire avec fichier.
+  const body = new FormData();
+  body.append("images", photo);
+  body.append("organs", "leaf");
+
+  // 3. L'envoi. Si le réseau tombe ou si Pl@ntNet met trop de temps, fetch lève une erreur.
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+  } catch {
+    throw new IdentificationError("unavailable", "Pl@ntNet ne répond pas");
+  }
+
+  // 4. Le code de retour dit comment ça s'est passé, avant même de lire la réponse.
+  if (response.status === 404) {
+    throw new IdentificationError("not_a_plant", "Aucune plante reconnue");
+  }
+  if (response.status === 429) {
+    throw new IdentificationError("quota_exceeded", "Quota du jour épuisé");
+  }
+  if (!response.ok) {
+    throw new IdentificationError(
+      "unavailable",
+      `Pl@ntNet a répondu ${response.status}`,
+    );
+  }
+
+  // 5. Tout va bien : on lit le JSON et on le confie au traducteur.
+  return translatePlantnet(await response.json());
+}
