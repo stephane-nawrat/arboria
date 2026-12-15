@@ -160,7 +160,7 @@ describe("submitObservation", () => {
     const [opinion] = await db.select().from(identifications);
     expect(opinion).toMatchObject({
       status: "error",
-      errorMessage: "unavailable",
+      errorMessage: "unavailable: Pl@ntNet ne répond pas", // le type, puis le détail
     });
   });
 

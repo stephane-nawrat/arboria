@@ -3,6 +3,8 @@ import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { MAX_PHOTO_BYTES } from "@/lib/photo-limits";
+
 import {
   type ObservationServices,
   submitObservation,
@@ -12,8 +14,6 @@ import { InvalidPhotoError } from "@/server/storage/photos";
 
 import { readOwnerToken, setOwnerCookie } from "../_shared/owner-cookie";
 
-/** 1 Mo par photo (data-model, règle 7) : le téléphone compresse avant d'envoyer. */
-export const MAX_PHOTO_BYTES = 1_000_000;
 /** Marge pour l'emballage du formulaire (séparateurs, champs texte). */
 const MAX_BODY_BYTES = MAX_PHOTO_BYTES + 64 * 1024;
 

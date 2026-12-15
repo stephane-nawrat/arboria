@@ -67,20 +67,20 @@ Chacune s'ajoute par une migration Drizzle, sans rien casser.
 
 ### `identifications` — un avis sur une visite
 
-| Champ                 | Type                           | Rôle                                                                                      |
-| --------------------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `id`                  | uuid                           | Identifiant technique                                                                     |
-| `visit_id`            | uuid → `visits`                | La visite concernée                                                                       |
-| `source`              | texte                          | Qui donne l'avis : `plantnet` aujourd'hui ; `ai` ou `own_model` demain                    |
-| `model_version`       | texte, facultatif              | La version du moteur ; vide s'il a échoué (elle est alors inconnue)                       |
-| `top_species_gbif_id` | entier → `species`, facultatif | La meilleure proposition                                                                  |
-| `top_score`           | nombre (0 à 1)                 | Son score                                                                                 |
-| `candidates`          | JSON                           | Les 3 à 5 premières propositions, avec leurs scores, au même format pour tous les moteurs |
-| `raw_response`        | JSON                           | La réponse complète du moteur, telle quelle                                               |
-| `duration_ms`         | entier                         | Le temps de réponse, en millisecondes                                                     |
-| `status`              | texte                          | `success` ou `error`                                                                      |
-| `error_message`       | texte, facultatif              | Le message d'erreur, si le moteur a échoué                                                |
-| `created_at`          | date et heure                  | Moment de l'avis                                                                          |
+| Champ                 | Type                           | Rôle                                                                                                           |
+| --------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `id`                  | uuid                           | Identifiant technique                                                                                          |
+| `visit_id`            | uuid → `visits`                | La visite concernée                                                                                            |
+| `source`              | texte                          | Qui donne l'avis : `plantnet` aujourd'hui ; `ai` ou `own_model` demain                                         |
+| `model_version`       | texte, facultatif              | La version du moteur ; vide s'il a échoué (elle est alors inconnue)                                            |
+| `top_species_gbif_id` | entier → `species`, facultatif | La meilleure proposition                                                                                       |
+| `top_score`           | nombre (0 à 1)                 | Son score                                                                                                      |
+| `candidates`          | JSON                           | Les 3 à 5 premières propositions, avec leurs scores, au même format pour tous les moteurs                      |
+| `raw_response`        | JSON                           | La réponse complète du moteur, telle quelle                                                                    |
+| `duration_ms`         | entier                         | Le temps de réponse, en millisecondes                                                                          |
+| `status`              | texte                          | `success` ou `error`                                                                                           |
+| `error_message`       | texte, facultatif              | Si le moteur a échoué : le type de panne, puis son détail, sans secret (`unavailable: Pl@ntNet a répondu 401`) |
+| `created_at`          | date et heure                  | Moment de l'avis                                                                                               |
 
 - Une visite peut avoir plusieurs avis : un par moteur, et un nouveau après une photo de plus. `identification_photos` dit sur quelles photos porte chacun.
 - `top_species_gbif_id` et `top_score` répètent la première proposition de `candidates`, volontairement : les statistiques se calculent sans fouiller dans du JSON.

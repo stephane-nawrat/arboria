@@ -5,15 +5,15 @@ Construit section par section. Une section n'est écrite qu'une fois validée.
 
 ## 1. Blocs
 
-| Bloc                        | Rôle                                                    | Où il tourne                                                    |
-| --------------------------- | ------------------------------------------------------- | --------------------------------------------------------------- |
-| Téléphone (PWA)             | Prendre la photo, lire le GPS, afficher les écrans      | Navigateur Safari, installé sur l'écran d'accueil               |
-| Serveur Next.js             | Les écrans et l'API ; le seul à parler aux autres blocs | Mon Mac, puis mon VPS (conteneur Docker)                        |
-| Base PostgreSQL + PostGIS   | Arbres, visites, espèces, collections                   | Conteneur Docker, sur mon Mac puis sur mon VPS                  |
-| Stockage des photos         | Les fichiers des photos                                 | Un dossier sur mon Mac, puis un volume sur mon VPS (sauvegardé) |
-| Pl@ntNet                    | Proposer une espèce à partir d'une photo                | Service externe (Montpellier)                                   |
-| _Plus tard_ : IA générative | Comparaison avec Pl@ntNet (objectif 4)                  | Service externe                                                 |
-| _Plus tard_ : modèle maison | Mon propre modèle, en Python                            | Service séparé sur mon VPS                                      |
+| Bloc                        | Rôle                                                            | Où il tourne                                                    |
+| --------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Téléphone (PWA)             | Prendre la photo et l'alléger, lire le GPS, afficher les écrans | Navigateur Safari, installé sur l'écran d'accueil               |
+| Serveur Next.js             | Les écrans et l'API ; le seul à parler aux autres blocs         | Mon Mac, puis mon VPS (conteneur Docker)                        |
+| Base PostgreSQL + PostGIS   | Arbres, visites, espèces, collections                           | Conteneur Docker, sur mon Mac puis sur mon VPS                  |
+| Stockage des photos         | Les fichiers des photos                                         | Un dossier sur mon Mac, puis un volume sur mon VPS (sauvegardé) |
+| Pl@ntNet                    | Proposer une espèce à partir d'une photo                        | Service externe (Montpellier)                                   |
+| _Plus tard_ : IA générative | Comparaison avec Pl@ntNet (objectif 4)                          | Service externe                                                 |
+| _Plus tard_ : modèle maison | Mon propre modèle, en Python                                    | Service séparé sur mon VPS                                      |
 
 Règle : **le téléphone ne parle qu'au serveur Next.js.** Lui seul a les clés et parle aux autres blocs.
 
@@ -42,7 +42,7 @@ Le schéma de ce trajet (dessin Excalidraw) est dans le coffre du projet.
 
 Métaphore des archives : le visiteur (téléphone), l'accueil (route API), l'archiviste (`domain`), le botaniste consulté (Pl@ntNet), les archives (base + photos).
 
-1. **Le visiteur** photographie une feuille ; la position GPS est lue.
+1. **Le visiteur** photographie une feuille. Sur le téléphone, en même temps : la photo est allégée (1600 px, 1 Mo au plus, sans EXIF) et la position GPS est lue.
 2. **L'accueil** vérifie la photo (zod), reconnaît le visiteur (`owner`) et compte ses passages du jour (quota). (Le quota arrive à l'étape 4.)
 3. **L'archiviste** range la photo (`storage`), consulte le botaniste (`identification`) et cherche un arbre connu à moins de 15 m (`repository`, PostGIS). (Cette recherche n'est pas faite à l'étape 2.)
    - _Le botaniste hésite ?_ (seuil : 50 %, hypothèse) → une photo de plus, on recommence à 2.
@@ -94,6 +94,24 @@ Une erreur rend `{ error: "message en français" }`.
 - **Une erreur imprévue remonte** : Next répond `500`, sans détail sur le serveur.
 - **Une panne de Pl@ntNet n'est pas une erreur** : `201`, avec un avis `error` ; la visite reste.
 - **Taille des demandes** : deux barrages dans l'appli (la taille annoncée avant de lire, puis la taille réelle du fichier). La taille annoncée peut manquer : le vrai plafond se pose devant l'appli, sur Traefik (étape 5).
+
+### Écrans
+
+L'onglet Identifier (`/identify`) enchaîne, sur une seule page :
+
+| Étape                   | Ce qui se passe                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| Photo                   | L'appareil photo arrière s'ouvre (`capture="environment"`), pas la galerie            |
+| Préparation et position | La photo est allégée et le GPS lu, en même temps                                      |
+| Analyse                 | Envoi à `POST /api/observations` ; Pl@ntNet répond                                    |
+| Résultat                | La meilleure proposition, les autres pistes ; « Confirmer : … » ou « Je ne sais pas » |
+| Fiche créée             | Le code `ARB-` ; photographier un autre arbre                                         |
+
+- **La photo est prise sur place** : la position envoyée est celle du téléphone au moment de l'envoi ; une photo de galerie placerait l'arbre au mauvais endroit.
+- **On ne confirme que la meilleure proposition**, et le bouton la nomme : le serveur relit l'espèce dans l'avis. Choisir une autre piste, c'est « corriger » (étape 3).
+- **Une seule réponse par visite** : un verrou empêche le double clic d'en envoyer deux (le serveur refuse aussi, `409`).
+- **Chaque panne a son message en français** : GPS refusé, indisponible ou trop long ; Pl@ntNet sans plante, à sa limite du jour, muet ou illisible.
+- **Les limites d'une photo s'écrivent à un seul endroit** (`lib/photo-limits.ts`) : le téléphone allège et le serveur vérifie avec les mêmes valeurs.
 
 ## 4. Environnements
 

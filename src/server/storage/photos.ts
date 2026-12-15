@@ -6,8 +6,8 @@ import path from "node:path";
 
 import sharp from "sharp";
 
-/** Côté le plus long, en pixels : assez pour Pl@ntNet, léger pour le stockage. */
-const MAX_SIDE = 1600;
+import { MAX_PHOTO_SIDE } from "@/lib/photo-limits";
+
 /** Qualité JPEG (sur 100) : bon compromis entre netteté et poids. */
 const JPEG_QUALITY = 80;
 
@@ -42,8 +42,8 @@ export async function savePhoto(
   const output = await sharp(image)
     .autoOrient() // applique la rotation notée dans les EXIF, avant de les perdre
     .resize({
-      width: MAX_SIDE,
-      height: MAX_SIDE,
+      width: MAX_PHOTO_SIDE,
+      height: MAX_PHOTO_SIDE,
       fit: "inside", // garde les proportions, tient dans un carré de 1600
       withoutEnlargement: true, // n'agrandit jamais une petite photo
     })
