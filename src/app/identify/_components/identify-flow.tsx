@@ -4,22 +4,30 @@ import { CameraIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import type { Answer } from "@/server/domain/decisions";
 import type { Observation } from "@/server/domain/observations";
 
 import { compressPhoto, PhotoCompressionError } from "../_lib/compress-photo";
 import { LocationError, readPosition } from "../_lib/locate";
+import { sendDecision } from "../_lib/send-decision";
 import { sendObservation } from "../_lib/send-observation";
+import { ResultCard } from "./result-card";
+import { TreeCreated } from "./tree-created";
 
 /** Les étapes de l'écran : une seule à la fois. */
 type Step =
   | { kind: "idle" }
   | { kind: "working"; message: string }
-  | { kind: "done"; observation: Observation }
+  | { kind: "result"; observation: Observation; deciding: boolean }
+  | { kind: "created"; code: string }
   | { kind: "error"; message: string };
 
 export function IdentifyFlow() {
   const [step, setStep] = useState<Step>({ kind: "idle" });
   const inputRef = useRef<HTMLInputElement>(null);
+  // Verrou posé tout de suite : `disabled` n'arrive qu'au rendu suivant,
+  // un double clic rapide passerait avant et enverrait deux réponses.
+  const answering = useRef(false);
 
   async function handlePhoto(file: File) {
     try {
@@ -37,7 +45,7 @@ export function IdentifyFlow() {
       const result = await sendObservation(photo, position);
       setStep(
         result.ok
-          ? { kind: "done", observation: result.observation }
+          ? { kind: "result", observation: result.observation, deciding: false }
           : { kind: "error", message: result.message },
       );
     } catch (error) {
@@ -50,7 +58,24 @@ export function IdentifyFlow() {
     }
   }
 
+  async function handleAnswer(observation: Observation, answer: Answer) {
+    if (answering.current) return;
+    answering.current = true;
+    setStep({ kind: "result", observation, deciding: true });
+    const result = await sendDecision(observation.visitId, answer);
+    answering.current = false;
+    setStep(
+      result.ok
+        ? { kind: "created", code: result.tree.code }
+        : { kind: "error", message: result.message },
+    );
+  }
+
+  const takePhoto = () => inputRef.current?.click();
   const working = step.kind === "working";
+  // Le grand bouton ne s'affiche qu'au repos, en cours, ou après une erreur
+  const showMainButton =
+    step.kind === "idle" || working || step.kind === "error";
 
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-6">
@@ -69,14 +94,12 @@ export function IdentifyFlow() {
         }}
       />
 
-      <Button
-        size="lg"
-        disabled={working}
-        onClick={() => inputRef.current?.click()}
-      >
-        <CameraIcon aria-hidden="true" />
-        Photographier une feuille
-      </Button>
+      {showMainButton && (
+        <Button size="lg" disabled={working} onClick={takePhoto}>
+          <CameraIcon aria-hidden="true" />
+          Photographier une feuille
+        </Button>
+      )}
 
       {/* aria-live : un lecteur d'écran annonce chaque changement d'étape */}
       <div aria-live="polite" className="w-full text-center">
@@ -86,11 +109,16 @@ export function IdentifyFlow() {
             {step.message}
           </p>
         )}
-        {step.kind === "done" && (
-          // Provisoire : l'écran « résultat » arrive au bloc C
-          <pre className="overflow-x-auto rounded-md bg-muted p-3 text-left text-xs">
-            {JSON.stringify(step.observation, null, 2)}
-          </pre>
+        {step.kind === "result" && (
+          <ResultCard
+            opinion={step.observation.opinion}
+            busy={step.deciding}
+            onAnswer={(answer) => void handleAnswer(step.observation, answer)}
+            onRetake={takePhoto}
+          />
+        )}
+        {step.kind === "created" && (
+          <TreeCreated code={step.code} onAnother={takePhoto} />
         )}
       </div>
     </div>
