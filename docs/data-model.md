@@ -229,7 +229,7 @@ En mots :
 ### Partage
 
 - **Les arbres et leurs visites sont communs** : tout le monde les voit sur la carte commune.
-- **Chacun voit aussi sa propre carte** : une bascule « Tous les arbres » / « Mes arbres » (les arbres créés par mon téléphone).
+- **Chacun voit aussi sa propre carte** : une bascule « Tous les arbres » / « Mes arbres » (les arbres créés par mon téléphone). (Pas à l'étape 2 : la carte montre tous les arbres.)
 - **Les collections sont personnelles** : seul leur propriétaire les voit et les modifie. Elles peuvent contenir n'importe quel arbre de la carte commune, y compris ceux des autres.
 - Si l'auteur d'un arbre le supprime, il disparaît aussi des collections qui le contenaient.
 

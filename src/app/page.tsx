@@ -23,9 +23,17 @@ export default async function Home() {
       <p className="text-muted-foreground">
         {formatTreeCount(count)} sur la carte
       </p>
-      <Link href="/identify" className={buttonVariants({ size: "lg" })}>
-        Identifier un arbre
-      </Link>
+      <div className="flex flex-wrap justify-center gap-3">
+        <Link href="/identify" className={buttonVariants({ size: "lg" })}>
+          Identifier un arbre
+        </Link>
+        <Link
+          href="/map"
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+        >
+          Voir la carte
+        </Link>
+      </div>
     </main>
   );
 }

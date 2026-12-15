@@ -6,7 +6,7 @@ import { findOrCreateOwner } from "./owners";
 import { trees } from "./schema";
 import { ensureSpecies } from "./species";
 import { resetDatabase } from "./test-database";
-import { createTree } from "./trees";
+import { createTree, findTreeByCode, listMapTrees } from "./trees";
 
 const PLATANE_GBIF_ID = 7400250;
 
@@ -66,5 +66,122 @@ describe("createTree", () => {
     expect(tree.location).toEqual({ x: 5.4697, y: 43.4546 });
     expect(tree.speciesGbifId).toBe(PLATANE_GBIF_ID);
     expect(tree.ownerId).toBe(ownerId);
+  });
+});
+
+describe("findTreeByCode", () => {
+  let ownerId: string;
+
+  beforeEach(async () => {
+    await resetDatabase();
+    ownerId = await findOrCreateOwner("empreinte-fiche");
+  });
+
+  it("trouve un arbre avec son espèce et sa position", async () => {
+    await ensureSpecies({
+      gbifId: PLATANE_GBIF_ID,
+      scientificName: "Platanus × hispanica",
+      commonName: "Platane à feuilles d'Érable",
+      genus: "Platanus",
+      family: "Platanaceae",
+    });
+    const { code } = await createTree({
+      ownerId,
+      longitude: 5.4659,
+      latitude: 43.4419,
+      speciesGbifId: PLATANE_GBIF_ID,
+    });
+
+    const tree = await findTreeByCode(code);
+
+    expect(tree).toMatchObject({
+      code,
+      longitude: 5.4659,
+      latitude: 43.4419,
+      species: {
+        commonName: "Platane à feuilles d'Érable",
+        scientificName: "Platanus × hispanica",
+      },
+    });
+    expect(tree?.createdAt).toBeInstanceOf(Date);
+    expect(tree).not.toHaveProperty("ownerId"); // jamais le propriétaire
+  });
+
+  it("un arbre sans espèce : species vaut null", async () => {
+    const { code } = await createTree({
+      ownerId,
+      longitude: 5.4,
+      latitude: 43.5,
+      speciesGbifId: null,
+    });
+
+    expect((await findTreeByCode(code))?.species).toBeNull();
+  });
+
+  it("un code inconnu rend null", async () => {
+    expect(await findTreeByCode("ARB-9999")).toBeNull();
+  });
+});
+
+describe("listMapTrees", () => {
+  let ownerId: string;
+
+  beforeEach(async () => {
+    await resetDatabase();
+    ownerId = await findOrCreateOwner("empreinte-carte");
+  });
+
+  it("une base vide donne une liste vide", async () => {
+    expect(await listMapTrees()).toEqual([]);
+  });
+
+  it("les arbres, avec le nom de leur espèce (null si inconnue), dans l'ordre des codes", async () => {
+    await ensureSpecies({
+      gbifId: PLATANE_GBIF_ID,
+      scientificName: "Platanus × hispanica",
+      commonName: "Platane à feuilles d'Érable",
+      genus: "Platanus",
+      family: "Platanaceae",
+    });
+    const first = await createTree({
+      ownerId,
+      longitude: 5.4659,
+      latitude: 43.4419,
+      speciesGbifId: PLATANE_GBIF_ID,
+    });
+    const second = await createTree({
+      ownerId,
+      longitude: 5.45,
+      latitude: 43.53,
+      speciesGbifId: null,
+    });
+
+    expect(await listMapTrees()).toEqual([
+      {
+        code: first.code,
+        longitude: 5.4659,
+        latitude: 43.4419,
+        name: "Platane à feuilles d'Érable",
+      },
+      { code: second.code, longitude: 5.45, latitude: 43.53, name: null },
+    ]);
+  });
+
+  it("chaque point a exactement quatre champs : rien de plus ne part vers le navigateur", async () => {
+    await createTree({
+      ownerId,
+      longitude: 5.4,
+      latitude: 43.5,
+      speciesGbifId: null,
+    });
+
+    const [point] = await listMapTrees();
+
+    expect(Object.keys(point).sort()).toEqual([
+      "code",
+      "latitude",
+      "longitude",
+      "name",
+    ]);
   });
 });

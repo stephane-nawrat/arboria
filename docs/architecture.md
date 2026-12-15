@@ -5,17 +5,18 @@ Construit section par section. Une section n'est écrite qu'une fois validée.
 
 ## 1. Blocs
 
-| Bloc                        | Rôle                                                            | Où il tourne                                                    |
-| --------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| Téléphone (PWA)             | Prendre la photo et l'alléger, lire le GPS, afficher les écrans | Navigateur Safari, installé sur l'écran d'accueil               |
-| Serveur Next.js             | Les écrans et l'API ; le seul à parler aux autres blocs         | Mon Mac, puis mon VPS (conteneur Docker)                        |
-| Base PostgreSQL + PostGIS   | Arbres, visites, espèces, collections                           | Conteneur Docker, sur mon Mac puis sur mon VPS                  |
-| Stockage des photos         | Les fichiers des photos                                         | Un dossier sur mon Mac, puis un volume sur mon VPS (sauvegardé) |
-| Pl@ntNet                    | Proposer une espèce à partir d'une photo                        | Service externe (Montpellier)                                   |
-| _Plus tard_ : IA générative | Comparaison avec Pl@ntNet (objectif 4)                          | Service externe                                                 |
-| _Plus tard_ : modèle maison | Mon propre modèle, en Python                                    | Service séparé sur mon VPS                                      |
+| Bloc                        | Rôle                                                                       | Où il tourne                                                    |
+| --------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Téléphone (PWA)             | Prendre la photo et l'alléger, lire le GPS, afficher les écrans            | Navigateur Safari, installé sur l'écran d'accueil               |
+| Serveur Next.js             | Les écrans et l'API ; le seul à parler à la base, aux photos et à Pl@ntNet | Mon Mac, puis mon VPS (conteneur Docker)                        |
+| Base PostgreSQL + PostGIS   | Arbres, visites, espèces, collections                                      | Conteneur Docker, sur mon Mac puis sur mon VPS                  |
+| Stockage des photos         | Les fichiers des photos                                                    | Un dossier sur mon Mac, puis un volume sur mon VPS (sauvegardé) |
+| Pl@ntNet                    | Proposer une espèce à partir d'une photo                                   | Service externe (Montpellier)                                   |
+| OpenStreetMap (tuiles)      | Les images du fond de carte                                                | Service externe, appelé directement par le navigateur           |
+| _Plus tard_ : IA générative | Comparaison avec Pl@ntNet (objectif 4)                                     | Service externe                                                 |
+| _Plus tard_ : modèle maison | Mon propre modèle, en Python                                               | Service séparé sur mon VPS                                      |
 
-Règle : **le téléphone ne parle qu'au serveur Next.js.** Lui seul a les clés et parle aux autres blocs.
+Règle : **tout ce qui touche à nos données ou à une clé passe par le serveur Next.js.** Lui seul a les clés et parle à la base, aux photos et à Pl@ntNet. Seule exception : les tuiles de la carte, des images publiques sans clé ni donnée d'arboria, que le navigateur demande directement à OpenStreetMap (voir « Tuiles OpenStreetMap »).
 
 ## 2. Modules du serveur
 
@@ -112,6 +113,29 @@ L'onglet Identifier (`/identify`) enchaîne, sur une seule page :
 - **Une seule réponse par visite** : un verrou empêche le double clic d'en envoyer deux (le serveur refuse aussi, `409`).
 - **Chaque panne a son message en français** : GPS refusé, indisponible ou trop long ; Pl@ntNet sans plante, à sa limite du jour, muet ou illisible.
 - **Les limites d'une photo s'écrivent à un seul endroit** (`lib/photo-limits.ts`) : le téléphone allège et le serveur vérifie avec les mêmes valeurs.
+
+La carte (`/map`) montre tous les arbres de la carte commune ; un point ouvre une bulle avec le nom de l'espèce et le lien vers la fiche.
+
+- **Tous les arbres d'un coup**, lus par la page serveur (pas de route d'API) : environ 100 octets par arbre. Au-delà de quelques milliers d'arbres, ne charger que la zone visible.
+- **Quatre champs par point** (code, longitude, latitude, nom) : tout ce que la page serveur passe à un composant client est public. Jamais le propriétaire.
+- **Leaflet ne se charge que dans le navigateur** (`next/dynamic`, `ssr: false`) : il lit `window` dès son import.
+- **Les bulles sont construites avec `textContent`**, jamais avec du HTML en texte : un nom piégé reste du texte.
+
+La fiche (`/trees/ARB-0001`) montre le code, l'espèce (ou « Espèce inconnue »), la position et la date.
+
+- **Le code est validé avant toute requête** (`ARB-` et au moins 4 chiffres) ; un code mal formé ou inconnu donne « Arbre introuvable », code HTTP 404.
+- **Jamais le propriétaire** ; les dates sont au fuseau de Paris (le serveur peut être en UTC).
+- **La photo arrive à l'étape 3** : servir les fichiers demande une route protégée contre la traversée de chemin.
+
+### Tuiles OpenStreetMap
+
+Règles d'usage : operations.osmfoundation.org/policies/tiles (lues le 2026-12-15).
+
+- **L'adresse exacte, en HTTPS** : `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, écrite à un seul endroit.
+- **L'attribution est obligatoire et visible** : « © OpenStreetMap contributors », lien vers leur page de copyright.
+- **Ni préchargement, ni hors-ligne, ni téléchargement en masse.** Le navigateur gère le cache, l'identité et le `Referer` : ne pas l'en empêcher.
+- **Ce que voit OpenStreetMap** : l'adresse IP du visiteur et la zone regardée (à mentionner dans une future page de confidentialité).
+- **L'accès peut être coupé sans préavis** : si la fréquentation grandit, relayer les tuiles par le serveur, héberger les nôtres ou changer de fournisseur (étape 5 ou plus tard).
 
 ## 4. Environnements
 
