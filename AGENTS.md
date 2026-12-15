@@ -115,18 +115,18 @@ L'IA met à jour ce tableau à la fin de chaque étape.
 
 ## 6. Les commandes utiles
 
-| Commande                                  | Rôle                                                                                                |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `npm run dev`                             | Lancer l'appli en développement (http://localhost:3000)                                             |
-| `npm run lint`                            | Vérifier le code (ESLint)                                                                           |
-| `npm run format` / `npm run format:check` | Mettre en forme / vérifier la mise en forme (Prettier)                                              |
-| `npm run db:up` / `npm run db:down`       | Démarrer (attend « healthy ») / arrêter la base ; `down` garde les données                          |
-| `npm run db:generate`                     | Générer une migration à partir du schéma (relire le SQL ; corriger le SRID des colonnes `geometry`) |
-| `npm run db:migrate`                      | Appliquer les migrations en attente                                                                 |
-| `npm run db:migrate:test`                 | Appliquer les migrations à la base de test `arboria_test` (après chaque `db:migrate`)               |
-| `npm test`                                | Tests unitaires (Vitest) en mode « watch » ; `npm test -- --run` pour un seul passage               |
-| `npm run test:e2e`                        | Tests de bout en bout (Playwright) ; la base doit tourner                                           |
-| `npx playwright install chromium`         | Télécharger le navigateur de Playwright (après une mise à jour de Playwright)                       |
+| Commande                                  | Rôle                                                                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                             | Lancer l'appli en développement (http://localhost:3000)                                                                                         |
+| `npm run lint`                            | Vérifier le code (ESLint)                                                                                                                       |
+| `npm run format` / `npm run format:check` | Mettre en forme / vérifier la mise en forme (Prettier)                                                                                          |
+| `npm run db:up` / `npm run db:down`       | Démarrer (attend « healthy ») / arrêter la base ; `down` garde les données                                                                      |
+| `npm run db:generate`                     | Générer une migration à partir du schéma (relire le SQL ; corriger le SRID des colonnes `geometry`)                                             |
+| `npm run db:migrate`                      | Appliquer les migrations en attente                                                                                                             |
+| `npm run db:migrate:test`                 | Appliquer les migrations à la base de test `arboria_test` (après chaque `db:migrate`)                                                           |
+| `npm test`                                | Tests unitaires (Vitest) en mode « watch » ; `npm test -- --run` pour un seul passage                                                           |
+| `npm run test:e2e`                        | Tests de bout en bout (Playwright) : construit l'appli et lance ses serveurs (ports 3100 et 3101) ; la base doit tourner, `arboria_test` migrée |
+| `npx playwright install chromium`         | Télécharger le navigateur de Playwright (après une mise à jour de Playwright)                                                                   |
 
 Effacer toutes les données locales (geste volontaire, pas de script) : `docker compose --env-file .env.local down -v`.
 
