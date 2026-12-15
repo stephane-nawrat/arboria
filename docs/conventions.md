@@ -55,7 +55,9 @@ Légende : ✅ existe · 🔜 viendra à une étape connue · 💤 seulement si 
 arboria/
 ├── src/
 │   ├── app/                    ✅ ENTRÉE — pages et routes de l'API (Next.js)
-│   │   ├── identify/           🔜 onglet Identifier
+│   │   ├── identify/           ✅ onglet Identifier : photo, résultat, fiche créée
+│   │   │   ├── _components/    ✅ les écrans (flux, résultat, fiche créée)
+│   │   │   └── _lib/           ✅ sans interface : compression, GPS, envois à l'API
 │   │   ├── map/                🔜 onglet Carte (composants propres à la page : map/_components/)
 │   │   ├── history/            🔜 onglet Historique
 │   │   ├── collections/        🔜 onglet Collections
@@ -69,7 +71,7 @@ arboria/
 │   │   ├── ui/                 ✅ composants shadcn/ui (générés, peu modifiés)
 │   │   └── trees/ …            🔜 composants d'arboria, par sujet (tree-card.tsx…)
 │   ├── hooks/                  💤 hooks React (forcément côté client)
-│   ├── lib/                    ✅ PARTAGÉ — outils sans secret (cn, formats, schémas zod partagés)
+│   ├── lib/                    ✅ PARTAGÉ — outils sans secret (cn, formats, limites des photos, schémas zod partagés)
 │   ├── server/                 ✅ BACK — jamais envoyé au navigateur
 │   │   ├── env.ts              ✅ variables d'environnement, vérifiées au démarrage
 │   │   ├── domain/             ✅ règles métier : fiche, code ARB-, même arbre, quotas
@@ -91,6 +93,7 @@ arboria/
 1. Est-ce une adresse (page, route d'API) ? → `app/`
    Une route : `route.ts` tient en une ligne ; sa logique va dans un fichier voisin `post-….ts`. Un dossier qui commence par `_` n'est pas une adresse (dossier privé de Next.js).
 2. Est-ce de l'interface (ce qu'on voit, ce qu'on clique) ? → `components/`, ou `app/…/_components/` si une seule page l'utilise
+   Le code sans interface mais propre à une seule page (compression, GPS, envois) va dans `app/…/_lib/` ; s'il sert aux deux côtés, dans `lib/` (question 4).
 3. Touche-t-il la base, les photos, Pl@ntNet, un secret, ou applique-t-il une règle d'arboria ? → `server/`, dans le module qui correspond
 4. Est-ce un petit outil sans secret, utile aux deux côtés ? → `lib/`
 
@@ -145,6 +148,7 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 - Un test qui écrit en base commence par `resetDatabase()` : chaque test part d'une base vide. Les fichiers de test passent l'un après l'autre (`fileParallelism: false`), car ils partagent cette base.
 - Les doublures passent par un paramètre, pas par une astuce : `services` pour l'archiviste (Pl@ntNet, dossier des photos), `executor` pour les fonctions de `repository`. Les photos des tests vont dans un dossier temporaire, jamais dans `data/photos`.
 - Les routes de l'API se testent en appelant directement leur fonction (`handlePost…`) avec un vrai `NextRequest`, sans lancer de serveur.
+- Le code du navigateur se teste en sortant la logique de l'interface : fonctions pures (`fitWithin`, `formatScore`) ou qui reçoivent leur `fetch` (`sendObservation`). Node n'a ni `canvas` ni GPS : les écrans se vérifient à la main, puis avec Playwright.
 - Chaque outil ne lance que ses fichiers : Vitest `src/**/*.test.ts`, Playwright `tests/e2e/*.spec.ts`.
 
 ## 6. Qualité
