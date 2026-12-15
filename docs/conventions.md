@@ -58,11 +58,13 @@ arboria/
 │   │   ├── identify/           ✅ onglet Identifier : photo, résultat, fiche créée
 │   │   │   ├── _components/    ✅ les écrans (flux, résultat, fiche créée)
 │   │   │   └── _lib/           ✅ sans interface : compression, GPS, envois à l'API
-│   │   ├── map/                🔜 onglet Carte (composants propres à la page : map/_components/)
+│   │   ├── map/                ✅ onglet Carte (Leaflet, OpenStreetMap)
+│   │   │   ├── _components/    ✅ la carte (navigateur seulement) et son chargeur
+│   │   │   └── _lib/           ✅ sans interface : vue initiale, texte des bulles
 │   │   ├── history/            🔜 onglet Historique
 │   │   ├── collections/        🔜 onglet Collections
 │   │   ├── settings/           🔜 paramètres
-│   │   ├── trees/[code]/       🔜 fiche d'un arbre (/trees/ARB-0001)
+│   │   ├── trees/[code]/       ✅ fiche d'un arbre (/trees/ARB-0001), et « Arbre introuvable »
 │   │   └── api/                ✅ routes de l'API : valident (zod), puis appellent server/
 │   │       ├── _shared/        ✅ outils des routes (cookie du propriétaire) ; « _ » = pas une adresse
 │   │       ├── observations/   ✅ POST : la photo et la position
