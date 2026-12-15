@@ -61,7 +61,10 @@ arboria/
 │   │   ├── collections/        🔜 onglet Collections
 │   │   ├── settings/           🔜 paramètres
 │   │   ├── trees/[code]/       🔜 fiche d'un arbre (/trees/ARB-0001)
-│   │   └── api/                🔜 routes de l'API : valident (zod), puis appellent server/
+│   │   └── api/                ✅ routes de l'API : valident (zod), puis appellent server/
+│   │       ├── _shared/        ✅ outils des routes (cookie du propriétaire) ; « _ » = pas une adresse
+│   │       ├── observations/   ✅ POST : la photo et la position
+│   │       └── visits/[id]/decision/ ✅ POST : la réponse à l'écran « résultat »
 │   ├── components/             ✅ INTERFACE — serveur ou client, réutilisable
 │   │   ├── ui/                 ✅ composants shadcn/ui (générés, peu modifiés)
 │   │   └── trees/ …            🔜 composants d'arboria, par sujet (tree-card.tsx…)
@@ -86,6 +89,7 @@ arboria/
 **Ranger un fichier : quatre questions, dans l'ordre.**
 
 1. Est-ce une adresse (page, route d'API) ? → `app/`
+   Une route : `route.ts` tient en une ligne ; sa logique va dans un fichier voisin `post-….ts`. Un dossier qui commence par `_` n'est pas une adresse (dossier privé de Next.js).
 2. Est-ce de l'interface (ce qu'on voit, ce qu'on clique) ? → `components/`, ou `app/…/_components/` si une seule page l'utilise
 3. Touche-t-il la base, les photos, Pl@ntNet, un secret, ou applique-t-il une règle d'arboria ? → `server/`, dans le module qui correspond
 4. Est-ce un petit outil sans secret, utile aux deux côtés ? → `lib/`
@@ -140,6 +144,7 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 - Les tests ne touchent jamais la base de développement : ceux qui écrivent en base utilisent `arboria_test` (variable `TEST_DATABASE_URL`, son nom doit finir par `_test`). (Une séquence consommée par un test ne revient pas en arrière, même après un `rollback`.)
 - Un test qui écrit en base commence par `resetDatabase()` : chaque test part d'une base vide. Les fichiers de test passent l'un après l'autre (`fileParallelism: false`), car ils partagent cette base.
 - Les doublures passent par un paramètre, pas par une astuce : `services` pour l'archiviste (Pl@ntNet, dossier des photos), `executor` pour les fonctions de `repository`. Les photos des tests vont dans un dossier temporaire, jamais dans `data/photos`.
+- Les routes de l'API se testent en appelant directement leur fonction (`handlePost…`) avec un vrai `NextRequest`, sans lancer de serveur.
 - Chaque outil ne lance que ses fichiers : Vitest `src/**/*.test.ts`, Playwright `tests/e2e/*.spec.ts`.
 
 ## 6. Qualité
