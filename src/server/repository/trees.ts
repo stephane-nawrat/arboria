@@ -1,7 +1,9 @@
 import "server-only";
 
+import { eq } from "drizzle-orm";
+
 import { db, type Executor } from "./db";
-import { trees } from "./schema";
+import { species, trees } from "./schema";
 
 /** Nombre total d'arbres dans la base. */
 export async function countTrees(): Promise<number> {
@@ -42,4 +44,44 @@ export async function createTree(
     .returning({ id: trees.id, code: trees.code });
 
   return created;
+}
+
+/** Ce que la fiche publique montre d'un arbre. Jamais le propriétaire. */
+export type TreeRecord = {
+  code: string;
+  longitude: number;
+  latitude: number;
+  createdAt: Date;
+  species: { commonName: string | null; scientificName: string } | null; // null : inconnue
+};
+
+/** Lit un arbre par son code (ARB-0001), avec son espèce ; null s'il n'existe pas. */
+export async function findTreeByCode(
+  code: string,
+  executor: Executor = db,
+): Promise<TreeRecord | null> {
+  const [row] = await executor
+    .select({
+      code: trees.code,
+      location: trees.location,
+      createdAt: trees.createdAt,
+      commonName: species.commonName,
+      scientificName: species.scientificName,
+    })
+    .from(trees)
+    // leftJoin : un arbre sans espèce existe aussi (« je ne sais pas »)
+    .leftJoin(species, eq(species.gbifId, trees.speciesGbifId))
+    .where(eq(trees.code, code));
+
+  if (!row) return null;
+  return {
+    code: row.code,
+    longitude: row.location.x, // x = longitude
+    latitude: row.location.y, // y = latitude
+    createdAt: row.createdAt,
+    species:
+      row.scientificName === null
+        ? null
+        : { commonName: row.commonName, scientificName: row.scientificName },
+  };
 }
