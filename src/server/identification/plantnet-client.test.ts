@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import platane from "./fixtures/plantnet-success.json";
 import { identifyWithPlantnet } from "./plantnet-client";
+import { PLANTNET_DEFAULT_URL } from "./plantnet-url";
 
 // On remplace fetch par une doublure : pas de réseau, pas de quota consommé.
 function fakePlantnet(response: Response | Error) {
@@ -29,10 +30,29 @@ describe("identifyWithPlantnet", () => {
       URL,
       RequestInit,
     ];
+    // Sans adresse donnée : la vraie
+    expect(url.origin + url.pathname).toBe(PLANTNET_DEFAULT_URL);
     expect(url.searchParams.get("api-key")).toBe("cle-de-test");
     expect(url.searchParams.get("lang")).toBe("fr");
     expect(options.method).toBe("POST");
     expect((options.body as FormData).get("organs")).toBe("leaf");
+  });
+
+  it("envoie à l'adresse reçue, avec la clé et la langue", async () => {
+    const fetchMock = fakePlantnet(Response.json(platane));
+
+    await identifyWithPlantnet(
+      photo,
+      "cle-de-test",
+      "http://localhost:3101/v2/identify/all",
+    );
+
+    const [url] = fetchMock.mock.calls[0] as unknown as [URL];
+    expect(url.origin + url.pathname).toBe(
+      "http://localhost:3101/v2/identify/all",
+    );
+    expect(url.searchParams.get("api-key")).toBe("cle-de-test");
+    expect(url.searchParams.get("lang")).toBe("fr");
   });
 
   it("rend le platane dans le format commun", async () => {

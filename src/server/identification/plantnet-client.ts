@@ -1,25 +1,25 @@
 import "server-only";
 
 import { translatePlantnet } from "./plantnet-translate";
+import { PLANTNET_DEFAULT_URL } from "./plantnet-url";
 import { IdentificationError, type IdentificationResult } from "./types";
-
-// Source : https://my.plantnet.org/doc/api/identify (vérifié le 2026-12-14)
-const PLANTNET_URL = "https://my-api.plantnet.org/v2/identify/all";
 
 /** Au-delà, on abandonne : l'utilisateur attend devant son écran. */
 const TIMEOUT_MS = 15_000;
 
 /**
  * Envoie une photo de feuille à Pl@ntNet et rend ses propositions dans le format commun.
- * La clé est passée en paramètre : ce fichier ne lit pas l'environnement, il est donc facile à tester.
+ * La clé et l'adresse sont passées en paramètres : ce fichier ne lit pas l'environnement,
+ * il est donc facile à tester. L'adresse est vérifiée avant (plantnet-url.ts).
  */
 export async function identifyWithPlantnet(
   photo: Blob,
   apiKey: string,
+  endpoint: string = PLANTNET_DEFAULT_URL,
 ): Promise<IdentificationResult> {
   // 1. L'adresse : la clé et la langue voyagent dans l'URL (c'est l'API qui l'impose).
   // Attention : cette URL contient la clé, on ne doit jamais l'écrire dans les logs.
-  const url = new URL(PLANTNET_URL);
+  const url = new URL(endpoint);
   url.searchParams.set("api-key", apiKey);
   url.searchParams.set("lang", "fr");
 

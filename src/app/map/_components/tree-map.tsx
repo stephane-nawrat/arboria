@@ -42,9 +42,18 @@ export default function TreeMap({ trees }: { trees: MapTree[] }) {
     const map = L.map(container.current);
     L.tileLayer(TILE_URL, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(map);
 
+    // La vue d'abord : Leaflet ne dessine un point qu'une fois la carte prête (whenReady),
+    // et data-code ci-dessous a besoin du dessin.
+    const view = initialView(trees);
+    if (view.kind === "center") {
+      map.setView(view.center, view.zoom);
+    } else {
+      map.fitBounds(view.bounds, { padding: [40, 40], maxZoom: MAX_FIT_ZOOM });
+    }
+
     for (const tree of trees) {
       // Des cercles plutôt que les épingles : celles-ci sont des images que le build casse
-      L.circleMarker([tree.latitude, tree.longitude], {
+      const marker = L.circleMarker([tree.latitude, tree.longitude], {
         radius: 8,
         color: "#1f5f2b",
         fillColor: "#3c9a4c",
@@ -53,13 +62,9 @@ export default function TreeMap({ trees }: { trees: MapTree[] }) {
       })
         .bindPopup(popupContent(tree))
         .addTo(map);
-    }
-
-    const view = initialView(trees);
-    if (view.kind === "center") {
-      map.setView(view.center, view.zoom);
-    } else {
-      map.fitBounds(view.bounds, { padding: [40, 40], maxZoom: MAX_FIT_ZOOM });
+      // Le code sur le dessin du point (invisible) : le test de bout en bout vise ainsi son arbre.
+      // Seul crochet de test dans l'appli (docs/conventions.md).
+      marker.getElement()?.setAttribute("data-code", tree.code);
     }
 
     // Nettoyage : sans lui, le double montage de React (en développement) lève

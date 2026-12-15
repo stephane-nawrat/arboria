@@ -52,7 +52,8 @@ export type ObservationServices = {
 function defaultServices(): ObservationServices {
   return {
     // La clé est lue ici, côté serveur : elle ne part jamais vers le téléphone
-    identify: (photo) => identifyWithPlantnet(photo, env.plantnetApiKey),
+    identify: (photo) =>
+      identifyWithPlantnet(photo, env.plantnetApiKey, env.plantnetUrl),
     photosDir: env.photosDir,
   };
 }

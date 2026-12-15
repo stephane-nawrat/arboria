@@ -144,7 +144,7 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 | 4. Après la mise en ligne | Test rapide du parcours en ligne, puis essai sur mon téléphone                  | Moi              |
 
 - **Tests unitaires** (Vitest) : à côté du fichier testé, avec le suffixe `.test.ts` (`find-nearby-trees.test.ts`).
-- **Tests de bout en bout** (Playwright) : dans `tests/e2e/`, un fichier par parcours (`identify-tree.spec.ts`).
+- **Tests de bout en bout** (Playwright) : dans `tests/e2e/`, un fichier par parcours (`identify-flow.spec.ts`).
 - Les tests ne parlent jamais au vrai Pl@ntNet : on utilise une réponse enregistrée, pour des tests rapides, gratuits et stables.
 - Les tests ne touchent jamais la base de développement : ceux qui écrivent en base utilisent `arboria_test` (variable `TEST_DATABASE_URL`, son nom doit finir par `_test`). (Une séquence consommée par un test ne revient pas en arrière, même après un `rollback`.)
 - Un test qui écrit en base commence par `resetDatabase()` : chaque test part d'une base vide. Les fichiers de test passent l'un après l'autre (`fileParallelism: false`), car ils partagent cette base.
@@ -152,6 +152,15 @@ Si aucune réponse ne colle, il manque peut-être un rôle : on en parle avant d
 - Les routes de l'API se testent en appelant directement leur fonction (`handlePost…`) avec un vrai `NextRequest`, sans lancer de serveur.
 - Le code du navigateur se teste en sortant la logique de l'interface : fonctions pures (`fitWithin`, `formatScore`) ou qui reçoivent leur `fetch` (`sendObservation`). Node n'a ni `canvas` ni GPS : les écrans se vérifient à la main, puis avec Playwright.
 - Chaque outil ne lance que ses fichiers : Vitest `src/**/*.test.ts`, Playwright `tests/e2e/*.spec.ts`.
+
+Les tests de bout en bout tournent dans un monde isolé, que `playwright.config.ts` démarre et arrête lui-même :
+
+- **L'appli de production** sur le port 3100 (sur le Mac : `next build` puis `next start` ; en CI : `next start`, le build est déjà fait). Le serveur de développement (port 3000) n'est pas touché.
+- **Un faux Pl@ntNet** (`tests/e2e/fake-plantnet.mts`) sur le port 3101, seulement sur `127.0.0.1` : il renvoie la réponse enregistrée, et refuse une requête sans clé, sans `lang=fr` ou sans photo.
+- **Ses propres variables**, qui passent avant `.env.local` : `DATABASE_URL` = la base `arboria_test`, `PLANTNET_URL` = le faux Pl@ntNet (seule une adresse vers `localhost` est acceptée), une fausse clé, un dossier photos temporaire. Sans `TEST_DATABASE_URL`, la config s'arrête.
+- **La base n'est pas vidée** : un test suit ses propres données (le code `ARB-` qu'il vient de créer), jamais « le premier élément venu ». Ne pas lancer Vitest en même temps : il vide `arboria_test`.
+- **La photo est fabriquée en mémoire** (`sharp`) : pas de fichier binaire dans le dépôt.
+- **Un seul crochet de test dans l'appli** : l'attribut `data-code` sur chaque point de la carte (les dessins de Leaflet n'ont pas de nom).
 
 ## 6. Qualité
 
