@@ -29,10 +29,10 @@ Monolithe modulaire : un seul serveur, découpé en modules qui ont chacun un se
 | `identification` (fonction `identify()`) | Proposer une espèce. Pl@ntNet aujourd'hui, l'IA ou mon modèle demain, toujours avec la même réponse                     |
 | `repository`                             | Le seul accès à la base (Drizzle, PostGIS)                                                                              |
 | `storage`                                | Le seul accès aux photos : ranger, lire, supprimer                                                                      |
-| `owner`                                  | Reconnaître le propriétaire anonyme de chaque téléphone (colonne `owner_id`)                                            |
+| `owner`                                  | Fabriquer le jeton anonyme de chaque téléphone et son empreinte ; `domain` s'en sert pour reconnaître le propriétaire   |
 
-**Sens des appels :** pages et API routes → `domain` → `identification`, `repository`, `storage`.
-Ces trois derniers ne s'appellent jamais entre eux : on peut remplacer l'un sans toucher aux autres.
+**Sens des appels :** pages et API routes → `domain` → `identification`, `repository`, `storage`, `owner`.
+Ces quatre derniers ne s'appellent jamais entre eux : on peut remplacer l'un sans toucher aux autres.
 
 ## 3. Trajets
 
@@ -43,8 +43,8 @@ Le schéma de ce trajet (dessin Excalidraw) est dans le coffre du projet.
 Métaphore des archives : le visiteur (téléphone), l'accueil (route API), l'archiviste (`domain`), le botaniste consulté (Pl@ntNet), les archives (base + photos).
 
 1. **Le visiteur** photographie une feuille ; la position GPS est lue.
-2. **L'accueil** vérifie la photo (zod), reconnaît le visiteur (`owner`) et compte ses passages du jour (quota).
-3. **L'archiviste** range la photo (`storage`), consulte le botaniste (`identification`) et cherche un arbre connu à moins de 15 m (`repository`, PostGIS).
+2. **L'accueil** vérifie la photo (zod), reconnaît le visiteur (`owner`) et compte ses passages du jour (quota). (Le quota arrive à l'étape 4.)
+3. **L'archiviste** range la photo (`storage`), consulte le botaniste (`identification`) et cherche un arbre connu à moins de 15 m (`repository`, PostGIS). (Cette recherche n'est pas faite à l'étape 2.)
    - _Le botaniste hésite ?_ (seuil : 50 %, hypothèse) → une photo de plus, on recommence à 2.
 4. **Le visiteur** confirme l'espèce, la corrige, ou répond « je ne sais pas ».
    - _Un arbre tout près ?_ → « Est-ce le même arbre ? » ; si oui, la visite s'ajoute à sa fiche.
@@ -66,6 +66,34 @@ L'archiviste travaille en **deux moments**, chacun « tout ou rien » :
 - **C'est l'archiviste qui ouvre la transaction et la transmet** : chaque fonction de `repository` reçoit en dernier paramètre un `executor` (`db` par défaut, ou la transaction `tx`). Une écriture faite avec `db` pendant une transaction lui échappe.
 - **Un fichier n'est pas couvert par une transaction** : si la transaction A échoue, l'archiviste efface la photo qu'il vient de ranger.
 - **Le téléphone ne dit que ses choix** : l'espèce confirmée est relue dans l'avis enregistré, et l'archiviste vérifie que la visite appartient à celui qui décide.
+
+### Routes de l'API
+
+Chaque route vit dans `src/app/api/…/route.ts` (une ligne) ; sa logique est dans un fichier voisin `post-….ts`.
+
+| Route                            | Reçoit                                                                                  | Rend en cas de succès                                                   | Erreurs                                                                                      |
+| -------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `POST /api/observations`         | Formulaire `multipart` : `photo` (1 Mo au plus), `longitude`, `latitude`, `gpsAccuracy` | `201 { visitId, opinion }` (`opinion` : propositions, ou type de panne) | `400` formulaire invalide ou pas une image ; `413` trop volumineux                           |
+| `POST /api/visits/[id]/decision` | JSON `{ answer: "accepted" \| "unknown" }` ; `id` : UUID de la visite                   | `201 { id, code }` (code `ARB-…` de la fiche créée)                     | `400` demande mal formée ; `404` visite introuvable ; `409` déjà décidée ou rien à confirmer |
+
+Une erreur rend `{ error: "message en français" }`.
+
+**Le cookie du propriétaire** (`arboria_owner`) porte le jeton du téléphone ; seule son empreinte est en base. Posé à la première demande, il est renvoyé par le téléphone à chaque demande suivante.
+
+| Option     | Valeur    | Raison                                                                    |
+| ---------- | --------- | ------------------------------------------------------------------------- |
+| `httpOnly` | oui       | Illisible par le JavaScript de la page : un script injecté ne le vole pas |
+| `secure`   | oui       | Seulement en HTTPS (`localhost` est accepté par les navigateurs)          |
+| `sameSite` | `lax`     | Un autre site ne peut pas envoyer de `POST` avec ce cookie                |
+| `path`     | `/`       | Valable pour toute l'appli                                                |
+| `maxAge`   | 400 jours | La durée maximale gardée par les navigateurs (RFC 6265bis)                |
+
+- **Toute donnée reçue est validée (zod)**, même le cookie : un jeton absent ou abîmé reçoit un nouveau jeton, sans erreur.
+- **Le propriétaire n'est reconnu qu'après les vérifications** : une demande invalide ne crée rien en base.
+- **`404` aussi pour la visite d'un autre** : un `403` révélerait qu'elle existe.
+- **Une erreur imprévue remonte** : Next répond `500`, sans détail sur le serveur.
+- **Une panne de Pl@ntNet n'est pas une erreur** : `201`, avec un avis `error` ; la visite reste.
+- **Taille des demandes** : deux barrages dans l'appli (la taille annoncée avant de lire, puis la taille réelle du fichier). La taille annoncée peut manquer : le vrai plafond se pose devant l'appli, sur Traefik (étape 5).
 
 ## 4. Environnements
 
