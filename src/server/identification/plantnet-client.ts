@@ -36,8 +36,14 @@ export async function identifyWithPlantnet(
       body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  } catch {
-    throw new IdentificationError("unavailable", "Pl@ntNet ne répond pas");
+  } catch (error) {
+    // Seulement le NOM de l'erreur (TimeoutError : notre délai ; TypeError : réseau, DNS).
+    // Jamais son message ni sa cause : ils peuvent contenir l'URL, donc la clé.
+    const name = error instanceof Error ? error.name : "inconnue";
+    throw new IdentificationError(
+      "unavailable",
+      `Pl@ntNet ne répond pas (${name})`,
+    );
   }
 
   // 4. Le code de retour dit comment ça s'est passé, avant même de lire la réponse.

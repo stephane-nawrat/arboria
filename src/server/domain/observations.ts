@@ -120,7 +120,13 @@ export async function submitObservation(
   };
   const entry: NewIdentification =
     result instanceof IdentificationError
-      ? { ...base, status: "error", errorMessage: result.kind } // un mot stable, facile à compter
+      ? {
+          ...base,
+          status: "error",
+          // Le type en tête (facile à compter), puis le détail (pour comprendre la panne).
+          // Le détail est toujours un texte écrit par nous : aucun secret ne peut s'y glisser.
+          errorMessage: `${result.kind}: ${result.message}`,
+        }
       : {
           ...base,
           status: "success",

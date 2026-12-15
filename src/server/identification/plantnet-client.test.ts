@@ -55,13 +55,49 @@ describe("identifyWithPlantnet", () => {
     ).rejects.toMatchObject({ kind });
   });
 
-  it("signale une panne de réseau", async () => {
+  it("signale une panne de réseau, avec le nom de l'erreur", async () => {
     fakePlantnet(new TypeError("fetch failed"));
 
     await expect(
       identifyWithPlantnet(photo, "cle-de-test"),
     ).rejects.toMatchObject({
       kind: "unavailable",
+      message: "Pl@ntNet ne répond pas (TypeError)",
+    });
+  });
+
+  it("distingue le délai dépassé (TimeoutError)", async () => {
+    // C'est l'erreur que lève AbortSignal.timeout quand les 15 s sont passées
+    fakePlantnet(new DOMException("signal timed out", "TimeoutError"));
+
+    await expect(
+      identifyWithPlantnet(photo, "cle-de-test"),
+    ).rejects.toMatchObject({
+      message: "Pl@ntNet ne répond pas (TimeoutError)",
+    });
+  });
+
+  it("le message ne contient jamais la clé, même si l'erreur d'origine la cite", async () => {
+    const secret = "cle-secrete-123";
+    fakePlantnet(
+      new TypeError(
+        `fetch failed: https://my-api.plantnet.org/v2/identify/all?api-key=${secret}`,
+      ),
+    );
+
+    const error = await identifyWithPlantnet(photo, secret).catch((e) => e);
+
+    expect(error.message).not.toContain(secret);
+  });
+
+  it("garde le code HTTP dans le détail", async () => {
+    fakePlantnet(new Response(null, { status: 401 }));
+
+    await expect(
+      identifyWithPlantnet(photo, "cle-de-test"),
+    ).rejects.toMatchObject({
+      kind: "unavailable",
+      message: "Pl@ntNet a répondu 401",
     });
   });
 });
