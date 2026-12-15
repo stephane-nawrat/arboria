@@ -5,6 +5,8 @@ import { z } from "zod";
 import {
   countTrees,
   findTreeByCode,
+  listMapTrees,
+  type MapTree,
   type TreeRecord,
 } from "@/server/repository/trees";
 
@@ -24,4 +26,9 @@ export async function getTreeByCode(code: string): Promise<TreeRecord | null> {
   const parsed = treeCodeSchema.safeParse(code);
   if (!parsed.success) return null;
   return findTreeByCode(parsed.data);
+}
+
+/** Les points de la carte commune. V1 : tous les arbres d'un coup (environ 100 octets chacun). */
+export async function getMapTrees(): Promise<MapTree[]> {
+  return listMapTrees();
 }

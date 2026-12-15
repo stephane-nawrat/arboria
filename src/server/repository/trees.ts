@@ -1,6 +1,6 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { db, type Executor } from "./db";
 import { species, trees } from "./schema";
@@ -84,4 +84,38 @@ export async function findTreeByCode(
         ? null
         : { commonName: row.commonName, scientificName: row.scientificName },
   };
+}
+
+/**
+ * Un point de la carte : le strict nécessaire, car tout ce qui part vers le navigateur est public.
+ * Ni propriétaire, ni identifiant technique, ni date.
+ */
+export type MapTree = {
+  code: string;
+  longitude: number;
+  latitude: number;
+  name: string | null; // nom commun, sinon nom scientifique ; null si l'espèce est inconnue
+};
+
+/** Tous les arbres de la carte commune, dans l'ordre de leur création. */
+export async function listMapTrees(
+  executor: Executor = db,
+): Promise<MapTree[]> {
+  const rows = await executor
+    .select({
+      code: trees.code,
+      location: trees.location,
+      commonName: species.commonName,
+      scientificName: species.scientificName,
+    })
+    .from(trees)
+    .leftJoin(species, eq(species.gbifId, trees.speciesGbifId))
+    .orderBy(asc(trees.number));
+
+  return rows.map((row) => ({
+    code: row.code,
+    longitude: row.location.x, // x = longitude
+    latitude: row.location.y, // y = latitude
+    name: row.commonName ?? row.scientificName,
+  }));
 }
