@@ -1,6 +1,8 @@
 import { TreeIcon } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
 import { connection } from "next/server";
 
+import { buttonVariants } from "@/components/ui/button";
 import { formatTreeCount } from "@/lib/format";
 import { getTreeCount } from "@/server/domain/trees";
 
@@ -21,6 +23,9 @@ export default async function Home() {
       <p className="text-muted-foreground">
         {formatTreeCount(count)} sur la carte
       </p>
+      <Link href="/identify" className={buttonVariants({ size: "lg" })}>
+        Identifier un arbre
+      </Link>
     </main>
   );
 }
